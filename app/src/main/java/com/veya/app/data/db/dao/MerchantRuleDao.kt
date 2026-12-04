@@ -23,4 +23,7 @@ interface MerchantRuleDao {
 
     @Query("DELETE FROM merchant_rules WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM merchant_rules")
+    suspend fun deleteAll()
 }

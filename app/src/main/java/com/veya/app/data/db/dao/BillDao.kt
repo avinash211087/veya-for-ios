@@ -24,4 +24,7 @@ interface BillDao {
 
     @Query("DELETE FROM bills WHERE isSample = 1")
     suspend fun deleteSample()
+
+    @Query("DELETE FROM bills")
+    suspend fun deleteAll()
 }

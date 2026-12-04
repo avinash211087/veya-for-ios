@@ -7,6 +7,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.veya.app.ui.accounts.AccountsRoute
 import com.veya.app.ui.activity.ActivityRoute
 import com.veya.app.ui.aisettings.AiSettingsRoute
 import com.veya.app.ui.ask.AskVeyaRoute
@@ -19,8 +20,11 @@ import com.veya.app.ui.insights.RecapRoute
 import com.veya.app.ui.onboarding.OnboardingChoice
 import com.veya.app.ui.onboarding.OnboardingRoute
 import com.veya.app.ui.plan.PlanRoute
+import com.veya.app.ui.profile.ProfileRoute
 import com.veya.app.ui.quickadd.QuickAddRoute
 import com.veya.app.ui.search.SearchRoute
+import com.veya.app.ui.settings.SettingsRoute
+import com.veya.app.ui.share.ShareConfirmRoute
 import com.veya.app.ui.shell.VeyaShell
 
 @Composable
@@ -67,6 +71,7 @@ fun VeyaNavHost(
                     onCategoryClick = { id ->
                         navController.navigate(Routes.category(id))
                     },
+                    onProfile = { navController.navigate(Routes.PROFILE) },
                 )
             }
             composable(Routes.ACTIVITY) {
@@ -137,6 +142,25 @@ fun VeyaNavHost(
             }
             composable(Routes.AI_SETTINGS) {
                 AiSettingsRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.PROFILE) {
+                ProfileRoute(
+                    onBack = { navController.popBackStack() },
+                    onAccounts = { navController.navigate(Routes.ACCOUNTS) },
+                    onSettings = { navController.navigate(Routes.SETTINGS) },
+                )
+            }
+            composable(Routes.ACCOUNTS) {
+                AccountsRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.SETTINGS) {
+                SettingsRoute(
+                    onBack = { navController.popBackStack() },
+                    onAiSettings = { navController.navigate(Routes.AI_SETTINGS) },
+                )
+            }
+            composable(Routes.SHARE_CONFIRM) {
+                ShareConfirmRoute(onBack = { navController.popBackStack() })
             }
         }
     }

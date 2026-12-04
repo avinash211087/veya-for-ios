@@ -24,4 +24,7 @@ interface SplitDao {
 
     @Query("DELETE FROM splits WHERE isSample = 1")
     suspend fun deleteSample()
+
+    @Query("DELETE FROM splits")
+    suspend fun deleteAll()
 }

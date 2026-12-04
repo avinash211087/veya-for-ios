@@ -30,4 +30,7 @@ interface BudgetDao {
 
     @Query("DELETE FROM budgets WHERE isSample = 1")
     suspend fun deleteSample()
+
+    @Query("DELETE FROM budgets")
+    suspend fun deleteAll()
 }

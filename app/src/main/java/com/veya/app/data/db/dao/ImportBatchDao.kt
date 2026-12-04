@@ -24,4 +24,7 @@ interface ImportBatchDao {
 
     @Query("DELETE FROM import_batches WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM import_batches")
+    suspend fun deleteAll()
 }

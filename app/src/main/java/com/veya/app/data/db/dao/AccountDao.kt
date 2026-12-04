@@ -33,4 +33,7 @@ interface AccountDao {
 
     @Query("DELETE FROM accounts WHERE isSample = 1")
     suspend fun deleteSample()
+
+    @Query("DELETE FROM accounts")
+    suspend fun deleteAll()
 }

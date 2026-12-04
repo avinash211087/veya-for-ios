@@ -56,5 +56,6 @@ Phase 6: Import engine (§7 pipeline, synthetic fixtures, §13 engine tests).
 Phase 7: Import screens S07a–e wired to the engine.  
 Phase 8: Insights, Category detail, Monthly recap (Canvas charts).  
 Phase 9: Plan — Budgets, Bills, Goals, Splits.  
-Phase 10 (this): Gemini — AI settings, voice entry, Ask Veya.  
-Next — Phase 11: Profile, Accounts, Settings, share, export.
+Phase 10: Gemini — AI settings, voice entry, Ask Veya.  
+Phase 11 (this): Profile, Accounts, Settings, UPI share, CSV export.  
+Next — Phase 12: Polish — a11y, performance, full test run.

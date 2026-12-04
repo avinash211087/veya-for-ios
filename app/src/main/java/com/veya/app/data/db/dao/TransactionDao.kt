@@ -51,6 +51,9 @@ interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions")
     suspend fun count(): Int
 
+    @Query("SELECT COUNT(*) FROM transactions")
+    fun observeCount(): Flow<Int>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(transaction: TransactionEntity)
 
@@ -60,12 +63,31 @@ interface TransactionDao {
     @Update
     suspend fun update(transaction: TransactionEntity)
 
+    @Query(
+        """
+        UPDATE transactions
+        SET accountId = :toAccountId, updatedAt = :updatedAt
+        WHERE accountId = :fromAccountId
+        """,
+    )
+    suspend fun reassignAccount(
+        fromAccountId: String,
+        toAccountId: String,
+        updatedAt: java.time.Instant,
+    )
+
     @Query("DELETE FROM transactions WHERE id = :id")
     suspend fun deleteById(id: String)
+
+    @Query("DELETE FROM transactions WHERE accountId = :accountId")
+    suspend fun deleteByAccount(accountId: String)
 
     @Query("DELETE FROM transactions WHERE importBatchId = :batchId")
     suspend fun deleteByImportBatch(batchId: String)
 
     @Query("DELETE FROM transactions WHERE isSample = 1")
     suspend fun deleteSample()
+
+    @Query("DELETE FROM transactions")
+    suspend fun deleteAll()
 }

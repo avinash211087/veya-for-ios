@@ -1,6 +1,7 @@
 package com.veya.app.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -45,6 +47,7 @@ fun HomeRoute(
     onSeeAllActivity: () -> Unit,
     onOpenTransaction: (String) -> Unit = {},
     onCategoryClick: (String) -> Unit = {},
+    onProfile: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -56,6 +59,7 @@ fun HomeRoute(
         onSeeAllActivity = onSeeAllActivity,
         onOpenTransaction = onOpenTransaction,
         onCategoryClick = onCategoryClick,
+        onProfile = onProfile,
     )
 }
 
@@ -68,6 +72,7 @@ fun HomeScreen(
     onSeeAllActivity: () -> Unit,
     onOpenTransaction: (String) -> Unit = {},
     onCategoryClick: (String) -> Unit = {},
+    onProfile: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     SecureFlagEffect()
@@ -92,7 +97,8 @@ fun HomeScreen(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(CircleShape)
-                    .background(VeyaColors.surfaceRaised),
+                    .background(VeyaColors.surfaceRaised)
+                    .clickable(role = Role.Button, onClick = onProfile),
             ) {
                 Text(text = initial, style = VeyaType.section)
             }

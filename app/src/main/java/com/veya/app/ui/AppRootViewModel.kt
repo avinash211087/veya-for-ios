@@ -3,6 +3,7 @@ package com.veya.app.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.veya.app.data.settings.SettingsRepository
+import com.veya.app.data.share.ShareIntake
 import com.veya.app.lock.AppLockController
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,6 +17,7 @@ sealed interface AppRootState {
         val onboardingComplete: Boolean,
         val hideAmounts: Boolean,
         val locked: Boolean,
+        val hasPendingShare: Boolean,
     ) : AppRootState
 }
 
@@ -23,6 +25,7 @@ sealed interface AppRootState {
 class AppRootViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
     private val appLockController: AppLockController,
+    shareIntake: ShareIntake,
 ) : ViewModel() {
 
     init {
@@ -32,11 +35,13 @@ class AppRootViewModel @Inject constructor(
     val state = combine(
         settingsRepository.settings,
         appLockController.locked,
-    ) { settings, locked ->
+        shareIntake.pending,
+    ) { settings, locked, pending ->
         AppRootState.Ready(
             onboardingComplete = settings.onboardingComplete,
             hideAmounts = settings.hideAmounts,
             locked = locked && settings.appLock && settings.onboardingComplete,
+            hasPendingShare = pending != null,
         )
     }.stateIn(
         scope = viewModelScope,

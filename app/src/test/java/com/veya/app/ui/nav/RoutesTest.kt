@@ -48,4 +48,13 @@ class RoutesTest {
         assertFalse(Routes.showsFab(Routes.ASK_VEYA))
         assertFalse(Routes.showsFab(Routes.AI_SETTINGS))
     }
+
+    @Test
+    fun profileSettingsAccountsShareHideChrome() {
+        assertFalse(Routes.showsBottomBar(Routes.PROFILE))
+        assertFalse(Routes.showsBottomBar(Routes.SETTINGS))
+        assertFalse(Routes.showsBottomBar(Routes.ACCOUNTS))
+        assertFalse(Routes.showsBottomBar(Routes.SHARE_CONFIRM))
+        assertFalse(Routes.showsFab(Routes.PROFILE))
+    }
 }

@@ -38,8 +38,12 @@ fun AppRoot(
                 val navController = rememberNavController()
                 val start = if (gate.onboardingComplete) Routes.HOME else Routes.ONBOARDING
 
-                LaunchedEffect(gate.locked) {
-                    // Lock overlays the graph; no nav change required.
+                LaunchedEffect(gate.hasPendingShare, gate.locked, gate.onboardingComplete) {
+                    if (gate.hasPendingShare && !gate.locked && gate.onboardingComplete) {
+                        navController.navigate(Routes.SHARE_CONFIRM) {
+                            launchSingleTop = true
+                        }
+                    }
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {

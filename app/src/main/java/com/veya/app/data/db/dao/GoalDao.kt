@@ -24,4 +24,7 @@ interface GoalDao {
 
     @Query("DELETE FROM goals WHERE isSample = 1")
     suspend fun deleteSample()
+
+    @Query("DELETE FROM goals")
+    suspend fun deleteAll()
 }

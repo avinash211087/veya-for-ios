@@ -15,6 +15,10 @@ object Routes {
     const val RECAP = "recap"
     const val ASK_VEYA = "ask_veya"
     const val AI_SETTINGS = "ai_settings"
+    const val PROFILE = "profile"
+    const val ACCOUNTS = "accounts"
+    const val SETTINGS = "settings"
+    const val SHARE_CONFIRM = "share_confirm"
 
     fun transaction(id: String): String = "transaction/$id"
 
