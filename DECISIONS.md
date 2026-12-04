@@ -21,3 +21,17 @@ Sensible defaults picked while building. Update when a later phase changes one.
 | MainActivity content | Centered `VeyaWordmark` only | Nav controller held for Phase 3; no fake screens |
 | INR formatting | `BigDecimal` + Indian grouping in `ui/money/InrFormat.kt` | Needed by `AmountText`; full money/parser tests arrive Phase 2 / §13 |
 | Third-party deps beyond brief | None in Phase 1 except splash-screen (AndroidX, needed for branded launch) | Documented here per brief §3 |
+
+## Phase 2
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Room | **2.8.5** (`androidx.room`) + KSP | Brief requires Room; stay on room2 API (room3 is KMP-focused) |
+| DataStore | Preferences **1.3.0** | Brief settings store |
+| Money canonical API | `data/money/MoneyFormat` | UI `InrFormat` delegates here; parsing covers Dr/Cr/brackets |
+| Dates | `LocalDate` ISO strings in Room; `StatementDateParser` with India zone for “today” | Calendar days never become instants |
+| Ambiguous dates | Day-first default; month-first only with evidence; mixed → needs correction | Brief §2 / §13 |
+| Sample rows | `isSample` flag on account/tx/budget/… | “Remove sample data” deletes only these |
+| Synthetic statement fixtures (PDF/CSV) | Deferred to Phase 6 | Phase 2 sample loader is the §12 explore dataset only |
+| Schema export | `exportSchema = false` for now | Revisit when migrations matter |
+| Destructive migration | Enabled in v1 while schema is young | Avoid blocking installs during early phases |

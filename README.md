@@ -29,9 +29,16 @@ Open the project in Android Studio (Rabbit / current stable), sync Gradle, run t
 | Path | What |
 | --- | --- |
 | `app/src/main/java/com/veya/app/` | Application, single Activity |
+| `…/data/db/` | Room database, entities, DAOs |
+| `…/data/settings/` | DataStore user settings |
+| `…/data/math/` | `FinanceMath` |
+| `…/data/money/` | INR format/parse (`BigDecimal` only) |
+| `…/data/dates/` | Statement date parsing (calendar days) |
+| `…/data/sample/` | §12 sample data loader |
+| `…/data/seed/` | Default category seed |
 | `…/ui/theme/` | `Tokens.kt`, `VeyaTheme` (dark only) |
 | `…/ui/components/` | Shared Compose components (§4.3) + previews |
-| `…/ui/money/` | INR formatting helpers for `AmountText` |
+| `…/ui/money/` | Thin UI wrappers over `data/money` |
 | `…/di/` | Hilt modules |
 | `assets/brand/` | Logo pack (SVG/PNG) for reference — not packaged into the APK |
 | `DECISIONS.md` | Defaults chosen when the brief left room |
@@ -40,5 +47,6 @@ Launcher / splash use the **dark** icon from the logo pack (`veya-icon-dark`).
 
 ## Phases
 
-Phase 1 (this): Gradle, Hilt, tokens, shared components, brand icon/splash.  
-Next — Phase 2: Room, DataStore, FinanceMath, sample data.
+Phase 1: Gradle, Hilt, tokens, shared components, brand icon/splash.  
+Phase 2 (this): Room, DataStore, FinanceMath, money/date parsers, sample data loader.  
+Next — Phase 3: navigation shell, bottom bar, FAB, app lock, onboarding.

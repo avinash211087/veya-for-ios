@@ -23,7 +23,7 @@ class InrFormatTest {
     @Test
     fun parsesCommonInputs() {
         assertEquals(BigDecimal("123456.78"), parseInr("₹1,23,456.78"))
-        assertEquals(BigDecimal("250"), parseInr("250"))
+        assertEquals(BigDecimal("250.00"), parseInr("250"))
         assertNull(parseInr(""))
         assertNull(parseInr("not-a-number"))
     }
