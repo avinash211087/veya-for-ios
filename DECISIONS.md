@@ -47,3 +47,12 @@ Sensible defaults picked while building. Update when a later phase changes one.
 | Tab destinations | Empty / title shells with real empty states; no invented amounts | Home sections = Phase 4; lists = Phase 5+ |
 | Quick add / Import routes | Title + Back only until Phases 5/7 | FAB and onboarding must navigate somewhere without fake forms |
 | Explore sample payday | Sample loader sets payday = 1 | Matches §12 sample month |
+
+## Phase 4
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Home math | `HomeAggregator` pure functions over Room rows + `FinanceMath` | Testable; no invented UI amounts |
+| Subscriptions | From `BillEntity` only; sample seeds Netflix/Spotify bills | §12 monthly subs; empty card when no bills |
+| Category tap | Callback no-op until Phase 8 detail | Home shows the list; detail screen not in Phase 4 |
+| Week window | Rolling last 7 calendar days incl. today | Brief “spent this week” without a week-start setting |

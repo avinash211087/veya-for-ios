@@ -16,10 +16,9 @@ class SampleDataTest {
         assertEquals(SampleData.ACCOUNT_ID, SampleData.account().id)
 
         val november = txs.filter { it.date.year == 2026 && it.date.monthValue == 11 }
-        // Spending excludes the ₹5,000 transfer
         val spent = FinanceMath.spending(november)
         val income = FinanceMath.income(november)
-        assertEquals(BigDecimal("5036.00"), spent) // 349+612+168+649+119+1299+1840
+        assertEquals(BigDecimal("5036.00"), spent)
         assertEquals(BigDecimal("45000.00"), income)
     }
 
@@ -28,5 +27,16 @@ class SampleDataTest {
         val txs = SampleData.transactions(anchorMonth = YearMonth.of(2026, 11))
         assertTrue(txs.any { it.date.monthValue == 10 })
         assertTrue(txs.any { it.date.monthValue == 11 })
+    }
+
+    @Test
+    fun sampleBillsMatchSubscriptions() {
+        val bills = SampleData.bills()
+        assertEquals(2, bills.size)
+        assertTrue(bills.all { it.isSample })
+        assertEquals(
+            BigDecimal("768.00"),
+            bills.fold(BigDecimal.ZERO) { acc, bill -> acc + bill.amount },
+        )
     }
 }

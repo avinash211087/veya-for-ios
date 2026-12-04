@@ -61,6 +61,23 @@ object CategoryTint {
         "cash withdrawal" -> cashWithdrawal
         else -> uncategorised
     }
+
+    fun forToken(token: String): Color = when (token) {
+        "foodDining" -> foodDining
+        "groceries" -> groceries
+        "transport" -> transport
+        "shopping" -> shopping
+        "billsUtilities" -> billsUtilities
+        "entertainment" -> entertainment
+        "health" -> health
+        "travel" -> travel
+        "education" -> education
+        "investments" -> investments
+        "income" -> income
+        "transfers" -> transfers
+        "cashWithdrawal" -> cashWithdrawal
+        else -> uncategorised
+    }
 }
 
 object VeyaSpacing {

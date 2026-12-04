@@ -3,6 +3,8 @@ package com.veya.app.data.sample
 import com.veya.app.data.db.VeyaDatabase
 import com.veya.app.data.db.entity.AccountEntity
 import com.veya.app.data.db.entity.AccountType
+import com.veya.app.data.db.entity.BillCadence
+import com.veya.app.data.db.entity.BillEntity
 import com.veya.app.data.db.entity.BudgetEntity
 import com.veya.app.data.db.entity.TransactionEntity
 import com.veya.app.data.db.entity.TxDirection
@@ -35,10 +37,12 @@ class SampleDataLoader @Inject constructor(
         val account = SampleData.account(now)
         val budget = SampleData.overallBudget(now)
         val transactions = SampleData.transactions(account.id, anchorMonth, now)
+        val bills = SampleData.bills()
 
         database.accountDao().upsert(account)
         database.budgetDao().upsert(budget)
         database.transactionDao().upsertAll(transactions)
+        bills.forEach { database.billDao().upsert(it) }
 
         settingsRepository.update {
             it.copy(
@@ -83,6 +87,30 @@ object SampleData {
         amount = amount,
         createdAt = createdAt,
         isSample = true,
+    )
+
+    /** Netflix / Spotify monthly bills from §12 for the Home subscriptions card. */
+    fun bills(): List<BillEntity> = listOf(
+        BillEntity(
+            id = "sample-bill-netflix",
+            name = "Netflix",
+            amount = BigDecimal("649.00"),
+            dueDay = 4,
+            cadence = BillCadence.Monthly,
+            categoryId = DefaultCategories.idForName("Entertainment"),
+            autopay = true,
+            isSample = true,
+        ),
+        BillEntity(
+            id = "sample-bill-spotify",
+            name = "Spotify",
+            amount = BigDecimal("119.00"),
+            dueDay = 4,
+            cadence = BillCadence.Monthly,
+            categoryId = DefaultCategories.idForName("Entertainment"),
+            autopay = true,
+            isSample = true,
+        ),
     )
 
     /**

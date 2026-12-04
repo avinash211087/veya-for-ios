@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -24,24 +26,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.veya.app.R
-import com.veya.app.ui.components.EmptyState
-import com.veya.app.ui.components.SecondaryButton
 import com.veya.app.ui.components.VeyaWordmark
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaPreview
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import java.math.BigDecimal
 
 @Composable
 fun HomeRoute(
     onImport: () -> Unit,
     onAdd: () -> Unit,
+    onSeeAllActivity: () -> Unit,
+    onCategoryClick: (String) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -50,6 +51,8 @@ fun HomeRoute(
         onToggleHideAmounts = viewModel::toggleHideAmounts,
         onImport = onImport,
         onAdd = onAdd,
+        onSeeAllActivity = onSeeAllActivity,
+        onCategoryClick = onCategoryClick,
     )
 }
 
@@ -59,6 +62,8 @@ fun HomeScreen(
     onToggleHideAmounts: () -> Unit,
     onImport: () -> Unit,
     onAdd: () -> Unit,
+    onSeeAllActivity: () -> Unit,
+    onCategoryClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -107,23 +112,25 @@ fun HomeScreen(
             modifier = Modifier.padding(bottom = VeyaSpacing.lg),
         )
 
-        // Phase 4 fills hero / charts. Empty state uses stored data only — no invented amounts.
         if (!state.hasTransactions) {
-            EmptyState(
-                message = stringResource(R.string.nothing_here_yet),
-                actionLabel = stringResource(R.string.import_a_statement),
-                onAction = onImport,
-            )
-            SecondaryButton(
-                label = stringResource(R.string.add_manually),
-                onClick = onAdd,
-                modifier = Modifier.padding(top = VeyaSpacing.sm),
-            )
+            HomeEmptyCard(onImport = onImport, onAdd = onAdd)
         } else {
-            Text(
-                text = "Your transactions are saved on this phone.",
-                style = VeyaType.body.copy(color = VeyaColors.text2),
+            state.hero?.let {
+                HomeHeroCard(hero = it)
+                Spacer(Modifier.height(VeyaSpacing.md))
+            }
+            HomeWeekAndSubscriptions(
+                week = state.week,
+                subscriptions = state.subscriptions,
             )
+            state.whereItWent?.let { section ->
+                Spacer(Modifier.height(VeyaSpacing.xl))
+                HomeWhereItWent(section = section, onCategoryClick = onCategoryClick)
+            }
+            if (state.recent.isNotEmpty()) {
+                Spacer(Modifier.height(VeyaSpacing.xl))
+                HomeRecent(recent = state.recent, onSeeAll = onSeeAllActivity)
+            }
         }
     }
 }
@@ -143,6 +150,57 @@ private fun HomeEmptyPreview() {
             onToggleHideAmounts = {},
             onImport = {},
             onAdd = {},
+            onSeeAllActivity = {},
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF0A0A0B)
+@Composable
+private fun HomeFilledPreview() {
+    VeyaPreview {
+        HomeScreen(
+            state = HomeUiState(
+                name = "Avinash",
+                dateLabel = "Sunday, 1 November",
+                greeting = "Morning, Avinash",
+                hasTransactions = true,
+                hero = HeroSection(
+                    safeToSpend = BigDecimal("1000.00"),
+                    periodLabel = "November",
+                    spent = BigDecimal("5036.00"),
+                    budget = BigDecimal("30000.00"),
+                    daysToPaydayLabel = "30 days",
+                    accountsLine = "HDFC Savings ••4821",
+                ),
+                week = WeekSection(
+                    spent = BigDecimal("1129.00"),
+                    daily = listOf(
+                        BigDecimal.ZERO, BigDecimal("349"), BigDecimal("612"),
+                        BigDecimal.ZERO, BigDecimal("168"), BigDecimal.ZERO, BigDecimal.ZERO,
+                    ),
+                    changeVsLastWeek = BigDecimal("500.00"),
+                ),
+                subscriptions = SubscriptionsSection(
+                    monthlyTotal = BigDecimal("768.00"),
+                    brands = listOf("Netflix", "Spotify"),
+                    nextDueLabel = "Netflix due 4 Nov",
+                ),
+                whereItWent = WhereItWentSection(
+                    total = BigDecimal("5036.00"),
+                    rows = listOf(
+                        CategorySpendRow("bills", "Bills & Utilities", BigDecimal("1840"), BigDecimal("36.5"), "billsUtilities"),
+                        CategorySpendRow("shopping", "Shopping", BigDecimal("1299"), BigDecimal("25.8"), "shopping"),
+                    ),
+                ),
+                recent = listOf(
+                    RecentTx("1", "Swiggy", "Food & Dining", BigDecimal("349"), false, java.time.LocalDate.of(2026, 11, 2), null),
+                ),
+            ),
+            onToggleHideAmounts = {},
+            onImport = {},
+            onAdd = {},
+            onSeeAllActivity = {},
         )
     }
 }

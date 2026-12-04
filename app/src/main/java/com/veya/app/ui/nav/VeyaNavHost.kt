@@ -50,6 +50,11 @@ fun VeyaNavHost(
                 HomeRoute(
                     onImport = { navController.navigate(Routes.IMPORT) },
                     onAdd = { navController.navigate(Routes.QUICK_ADD) },
+                    onSeeAllActivity = {
+                        navController.navigate(Routes.ACTIVITY) {
+                            launchSingleTop = true
+                        }
+                    },
                 )
             }
             composable(Routes.ACTIVITY) {
