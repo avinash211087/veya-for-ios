@@ -67,3 +67,13 @@ Sensible defaults picked while building. Update when a later phase changes one.
 | Voice mic on Quick add | Hidden | Gemini key lands in Phase 10; brief: hide without key |
 | Date inputs on filter sheet | ISO `YYYY-MM-DD` text fields | No date-picker dependency in Phase 5 |
 | FLAG_SECURE | Home, Activity, detail, Quick add (plus lock) | Brief §2 privacy surfaces |
+
+## Phase 6
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| PDF library | Apache PDFBox **2.0.37** | Text extract + create password fixtures on JVM/Android |
+| Scanned PDF OCR | Fixture `ExtractedDocument` (same lines as bank text) | ML Kit/PdfRenderer are device-only; parsers covered via identical structure |
+| Import persistence in tests | `InMemoryImportStore` | Room needs instrumented/Robolectric; §13 save/undo/fail covered in-memory |
+| Password fixture layout | Text-table PDF | Reliable unlock + row parse; bank-column covered via extracted + open PDF fixtures |
+| Package name | `data.importing` | `import` is a Kotlin keyword |

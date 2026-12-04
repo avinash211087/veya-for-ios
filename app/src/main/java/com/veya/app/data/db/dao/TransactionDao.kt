@@ -14,6 +14,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions ORDER BY date DESC, time DESC, createdAt DESC")
     fun observeAll(): Flow<List<TransactionEntity>>
 
+    @Query("SELECT * FROM transactions ORDER BY date DESC, time DESC, createdAt DESC")
+    suspend fun getAllOnce(): List<TransactionEntity>
+
     @Query(
         """
         SELECT * FROM transactions

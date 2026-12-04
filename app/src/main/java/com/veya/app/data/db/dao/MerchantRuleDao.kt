@@ -12,6 +12,9 @@ interface MerchantRuleDao {
     @Query("SELECT * FROM merchant_rules ORDER BY createdAt DESC")
     fun observeAll(): Flow<List<MerchantRuleEntity>>
 
+    @Query("SELECT * FROM merchant_rules ORDER BY createdAt DESC")
+    suspend fun getAllOnce(): List<MerchantRuleEntity>
+
     @Query("SELECT * FROM merchant_rules WHERE matchPattern = :pattern LIMIT 1")
     suspend fun getByPattern(pattern: String): MerchantRuleEntity?
 

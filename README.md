@@ -51,5 +51,6 @@ Phase 1: Gradle, Hilt, tokens, shared components, brand icon/splash.
 Phase 2: Room, DataStore, FinanceMath, money/date parsers, sample data loader.  
 Phase 3: navigation shell, bottom bar + Search, FAB, app lock, onboarding.  
 Phase 4: Home with hero / week / subscriptions / where-it-went / recent from stored data.  
-Phase 5 (this): Activity (+ filters), Transaction detail, Quick add, Search.  
-Next — Phase 6: Import engine (§7 + §13 tests).
+Phase 5: Activity (+ filters), Transaction detail, Quick add, Search.  
+Phase 6 (this): Import engine (§7 pipeline, synthetic fixtures, §13 engine tests).  
+Next — Phase 7: Import screens S07a–e wired to the engine.
