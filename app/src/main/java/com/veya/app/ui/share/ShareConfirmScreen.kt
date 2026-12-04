@@ -32,6 +32,7 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import com.veya.app.ui.theme.VeyaSizes
+import com.veya.app.ui.theme.veyaStaggerEnter
 
 @Composable
 fun ShareConfirmRoute(
@@ -74,13 +75,19 @@ fun ShareConfirmScreen(
             .padding(horizontal = VeyaSpacing.screenHorizontal)
             .padding(bottom = VeyaSpacing.xl),
     ) {
-        Text(text = "Shared payment", style = VeyaType.largeTitle)
+        Text(
+            text = "Shared payment",
+            style = VeyaType.largeTitle,
+            modifier = Modifier.veyaStaggerEnter(0),
+        )
         Spacer(Modifier.height(VeyaSpacing.xs))
         Text(
             text = "Confirm before saving. UPI reference is kept for duplicate detection.",
+            modifier = Modifier.veyaStaggerEnter(1),
             style = VeyaType.caption.copy(color = VeyaColors.text3),
         )
         Spacer(Modifier.height(VeyaSpacing.lg))
+        Column(modifier = Modifier.veyaStaggerEnter(2)) {
         Field("Amount (₹)", state.amountDigits, onAmount)
         Spacer(Modifier.height(VeyaSpacing.sm))
         Field("Payee", state.payee, onPayee)
@@ -113,6 +120,7 @@ fun ShareConfirmScreen(
         PrimaryButton(label = "Save", onClick = onSave, enabled = state.canSave)
         Spacer(Modifier.height(VeyaSpacing.sm))
         SecondaryButton(label = "Cancel", onClick = onBack)
+        }
     }
 }
 

@@ -26,6 +26,7 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import com.veya.app.ui.theme.VeyaSizes
+import com.veya.app.ui.theme.veyaStaggerEnter
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,8 +54,10 @@ fun BudgetEditSheet(
             Text(
                 text = if (state.editingBudgetId == null) "Add budget" else "Edit budget",
                 style = VeyaType.title,
+                modifier = Modifier.veyaStaggerEnter(0),
             )
             Spacer(Modifier.height(VeyaSpacing.md))
+            Column(modifier = Modifier.veyaStaggerEnter(1)) {
             Text(text = "Scope", style = VeyaType.caption.copy(color = VeyaColors.text3))
             Spacer(Modifier.height(VeyaSpacing.xs))
             CategoryChip(
@@ -80,6 +83,7 @@ fun BudgetEditSheet(
             PrimaryButton(label = "Save", onClick = onSave)
             Spacer(Modifier.height(VeyaSpacing.sm))
             SecondaryButton(label = "Cancel", onClick = onDismiss)
+            }
         }
     }
 }
@@ -108,21 +112,27 @@ fun GoalAddSheet(
                 .padding(horizontal = VeyaSpacing.screenHorizontal)
                 .padding(bottom = VeyaSpacing.xl),
         ) {
-            Text(text = "New goal", style = VeyaType.title)
-            Spacer(Modifier.height(VeyaSpacing.md))
-            PlanField(label = "Name", value = state.newGoalName, onValueChange = onName)
-            Spacer(Modifier.height(VeyaSpacing.sm))
-            PlanField(label = "Target (₹)", value = state.newGoalTarget, onValueChange = onTarget)
-            Spacer(Modifier.height(VeyaSpacing.sm))
-            PlanField(
-                label = "Deadline (YYYY-MM-DD, optional)",
-                value = state.newGoalDeadline,
-                onValueChange = onDeadline,
+            Text(
+                text = "New goal",
+                style = VeyaType.title,
+                modifier = Modifier.veyaStaggerEnter(0),
             )
-            Spacer(Modifier.height(VeyaSpacing.lg))
-            PrimaryButton(label = "Save", onClick = onSave)
-            Spacer(Modifier.height(VeyaSpacing.sm))
-            SecondaryButton(label = "Cancel", onClick = onDismiss)
+            Spacer(Modifier.height(VeyaSpacing.md))
+            Column(modifier = Modifier.veyaStaggerEnter(1)) {
+                PlanField(label = "Name", value = state.newGoalName, onValueChange = onName)
+                Spacer(Modifier.height(VeyaSpacing.sm))
+                PlanField(label = "Target (₹)", value = state.newGoalTarget, onValueChange = onTarget)
+                Spacer(Modifier.height(VeyaSpacing.sm))
+                PlanField(
+                    label = "Deadline (YYYY-MM-DD, optional)",
+                    value = state.newGoalDeadline,
+                    onValueChange = onDeadline,
+                )
+                Spacer(Modifier.height(VeyaSpacing.lg))
+                PrimaryButton(label = "Save", onClick = onSave)
+                Spacer(Modifier.height(VeyaSpacing.sm))
+                SecondaryButton(label = "Cancel", onClick = onDismiss)
+            }
         }
     }
 }
@@ -149,13 +159,19 @@ fun GoalMoneySheet(
                 .padding(horizontal = VeyaSpacing.screenHorizontal)
                 .padding(bottom = VeyaSpacing.xl),
         ) {
-            Text(text = "Add money", style = VeyaType.title)
+            Text(
+                text = "Add money",
+                style = VeyaType.title,
+                modifier = Modifier.veyaStaggerEnter(0),
+            )
             Spacer(Modifier.height(VeyaSpacing.md))
-            PlanField(label = "Amount (₹)", value = state.goalMoneyAmount, onValueChange = onAmount)
-            Spacer(Modifier.height(VeyaSpacing.lg))
-            PrimaryButton(label = "Add", onClick = onSave)
-            Spacer(Modifier.height(VeyaSpacing.sm))
-            SecondaryButton(label = "Cancel", onClick = onDismiss)
+            Column(modifier = Modifier.veyaStaggerEnter(1)) {
+                PlanField(label = "Amount (₹)", value = state.goalMoneyAmount, onValueChange = onAmount)
+                Spacer(Modifier.height(VeyaSpacing.lg))
+                PrimaryButton(label = "Add", onClick = onSave)
+                Spacer(Modifier.height(VeyaSpacing.sm))
+                SecondaryButton(label = "Cancel", onClick = onDismiss)
+            }
         }
     }
 }
@@ -184,26 +200,32 @@ fun SplitAddSheet(
                 .padding(horizontal = VeyaSpacing.screenHorizontal)
                 .padding(bottom = VeyaSpacing.xl),
         ) {
-            Text(text = "New split", style = VeyaType.title)
-            Spacer(Modifier.height(VeyaSpacing.md))
-            PlanField(label = "Title", value = state.newSplitTitle, onValueChange = onTitle)
-            Spacer(Modifier.height(VeyaSpacing.sm))
-            PlanField(label = "Total (₹)", value = state.newSplitTotal, onValueChange = onTotal)
-            Spacer(Modifier.height(VeyaSpacing.sm))
-            PlanField(
-                label = "Other person",
-                value = state.newSplitOtherName,
-                onValueChange = onOtherName,
-            )
-            Spacer(Modifier.height(VeyaSpacing.xs))
             Text(
-                text = "Split equally between You and them",
-                style = VeyaType.caption.copy(color = VeyaColors.text3),
+                text = "New split",
+                style = VeyaType.title,
+                modifier = Modifier.veyaStaggerEnter(0),
             )
-            Spacer(Modifier.height(VeyaSpacing.lg))
-            PrimaryButton(label = "Save", onClick = onSave)
-            Spacer(Modifier.height(VeyaSpacing.sm))
-            SecondaryButton(label = "Cancel", onClick = onDismiss)
+            Spacer(Modifier.height(VeyaSpacing.md))
+            Column(modifier = Modifier.veyaStaggerEnter(1)) {
+                PlanField(label = "Title", value = state.newSplitTitle, onValueChange = onTitle)
+                Spacer(Modifier.height(VeyaSpacing.sm))
+                PlanField(label = "Total (₹)", value = state.newSplitTotal, onValueChange = onTotal)
+                Spacer(Modifier.height(VeyaSpacing.sm))
+                PlanField(
+                    label = "Other person",
+                    value = state.newSplitOtherName,
+                    onValueChange = onOtherName,
+                )
+                Spacer(Modifier.height(VeyaSpacing.xs))
+                Text(
+                    text = "Split equally between You and them",
+                    style = VeyaType.caption.copy(color = VeyaColors.text3),
+                )
+                Spacer(Modifier.height(VeyaSpacing.lg))
+                PrimaryButton(label = "Save", onClick = onSave)
+                Spacer(Modifier.height(VeyaSpacing.sm))
+                SecondaryButton(label = "Cancel", onClick = onDismiss)
+            }
         }
     }
 }

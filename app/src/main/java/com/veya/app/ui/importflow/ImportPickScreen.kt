@@ -30,6 +30,7 @@ import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.veyaStaggerEnter
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -41,13 +42,22 @@ fun ImportPickScreen(
     onBack: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(text = "Import a statement", style = VeyaType.largeTitle)
+        Text(
+            text = "Import a statement",
+            style = VeyaType.largeTitle,
+            modifier = Modifier.veyaStaggerEnter(0),
+        )
         Spacer(Modifier.height(VeyaSpacing.md))
-        Text(text = "Bank", style = VeyaType.caption.copy(color = VeyaColors.text2))
+        Text(
+            text = "Bank",
+            style = VeyaType.caption.copy(color = VeyaColors.text2),
+            modifier = Modifier.veyaStaggerEnter(1),
+        )
         Spacer(Modifier.height(VeyaSpacing.xs))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(VeyaSpacing.xs),
             verticalArrangement = Arrangement.spacedBy(VeyaSpacing.xs),
+            modifier = Modifier.veyaStaggerEnter(1),
         ) {
             ImportBank.entries.forEach { option ->
                 BankChip(
@@ -64,6 +74,7 @@ fun ImportPickScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(VeyaSizes.dropZoneHeight)
+                .veyaStaggerEnter(2)
                 .drawBehind {
                     drawRoundRect(
                         color = VeyaColors.text3,
@@ -87,18 +98,27 @@ fun ImportPickScreen(
             }
         }
         Spacer(Modifier.height(VeyaSpacing.md))
-        PrimaryButton(label = "Browse files", onClick = onBrowse)
+        Box(modifier = Modifier.veyaStaggerEnter(3)) {
+            PrimaryButton(label = "Browse files", onClick = onBrowse)
+        }
         Spacer(Modifier.height(VeyaSpacing.md))
         Text(
             text = "Read and categorised on this phone. Nothing from your statement is sent anywhere.",
             style = VeyaType.caption.copy(color = VeyaColors.text3),
+            modifier = Modifier.veyaStaggerEnter(4),
         )
         if (error != null) {
             Spacer(Modifier.height(VeyaSpacing.sm))
-            Text(text = error, style = VeyaType.caption.copy(color = VeyaColors.danger))
+            Text(
+                text = error,
+                style = VeyaType.caption.copy(color = VeyaColors.danger),
+                modifier = Modifier.veyaStaggerEnter(4),
+            )
         }
         Spacer(Modifier.height(VeyaSpacing.lg))
-        SecondaryButton(label = "Back", onClick = onBack)
+        Box(modifier = Modifier.veyaStaggerEnter(5)) {
+            SecondaryButton(label = "Back", onClick = onBack)
+        }
     }
 }
 

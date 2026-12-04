@@ -3,6 +3,15 @@ package com.veya.app.ui.importflow
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.veya.app.ui.components.SecureFlagEffect
+import com.veya.app.ui.theme.LocalVeyaUi
+import com.veya.app.ui.theme.VeyaMotion
 import com.veya.app.ui.theme.VeyaSpacing
 
 @Composable
@@ -83,6 +94,7 @@ fun ImportFlowScreen(
     onImportAnother: () -> Unit,
 ) {
     SecureFlagEffect()
+    val animations = LocalVeyaUi.current.animationsEnabled
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -90,66 +102,90 @@ fun ImportFlowScreen(
             .padding(horizontal = VeyaSpacing.screenHorizontal)
             .padding(bottom = VeyaSpacing.xl),
     ) {
-        when (val step = state.step) {
-            ImportStep.Pick -> ImportPickScreen(
-                bank = state.bank,
-                error = state.pickError,
-                onSelectBank = onSelectBank,
-                onBrowse = onBrowse,
-                onBack = onBack,
-            )
-            is ImportStep.Locked -> ImportLockedScreen(
-                password = state.password,
-                wrongPassword = step.wrongPassword,
-                onPasswordChange = onPasswordChange,
-                onUnlock = onUnlock,
-                onCancel = onCancelLocked,
-            )
-            ImportStep.Reading -> ImportReadingScreen(
-                fileName = state.fileName,
-                progressMessage = state.progressMessage,
-                onCancel = onCancelReading,
-            )
-            ImportStep.Review -> {
-                val review = state.review
-                if (review == null) {
-                    ImportPickScreen(
-                        bank = state.bank,
-                        error = "could not open file",
-                        onSelectBank = onSelectBank,
-                        onBrowse = onBrowse,
-                        onBack = onBack,
-                    )
+        AnimatedContent(
+            targetState = state.step,
+            transitionSpec = {
+                if (!animations) {
+                    EnterTransition.None togetherWith ExitTransition.None
                 } else {
-                    ImportReviewScreen(
-                        review = review,
-                        accounts = state.accounts,
-                        categories = state.categories,
-                        selectedAccountId = state.selectedAccountId,
-                        bank = state.bank,
-                        editingRowId = state.editingRowId,
-                        onSelectAccount = onSelectAccount,
-                        onCreateAccount = onCreateAccount,
-                        onOpenRow = onOpenRow,
-                        onDismissEditor = onDismissEditor,
-                        onApplyEditor = onApplyEditor,
-                        onImport = onImport,
-                        onBack = onBackFromReview,
-                    )
+                    (
+                        fadeIn(tween(VeyaMotion.enterMs)) +
+                            slideInVertically(tween(VeyaMotion.enterMs)) { (it * 0.06f).toInt() }
+                        ) togetherWith (
+                        fadeOut(tween(VeyaMotion.exitMs)) +
+                            slideOutVertically(tween(VeyaMotion.exitMs)) { -(it * 0.04f).toInt() }
+                        )
                 }
-            }
-            ImportStep.Done -> {
-                val result = state.saveResult
-                if (result != null) {
-                    ImportDoneScreen(
-                        result = result,
-                        accountName = state.savedAccountName,
-                        spentAdded = state.spentAdded,
-                        receivedAdded = state.receivedAdded,
-                        onSeeDashboard = onSeeDashboard,
-                        onUndo = onUndo,
-                        onImportAnother = onImportAnother,
-                    )
+            },
+            contentKey = { step ->
+                when (step) {
+                    is ImportStep.Locked -> "locked-${step.wrongPassword}"
+                    else -> step::class.simpleName.orEmpty()
+                }
+            },
+            label = "importStep",
+        ) { step ->
+            when (step) {
+                ImportStep.Pick -> ImportPickScreen(
+                    bank = state.bank,
+                    error = state.pickError,
+                    onSelectBank = onSelectBank,
+                    onBrowse = onBrowse,
+                    onBack = onBack,
+                )
+                is ImportStep.Locked -> ImportLockedScreen(
+                    password = state.password,
+                    wrongPassword = step.wrongPassword,
+                    onPasswordChange = onPasswordChange,
+                    onUnlock = onUnlock,
+                    onCancel = onCancelLocked,
+                )
+                ImportStep.Reading -> ImportReadingScreen(
+                    fileName = state.fileName,
+                    progressMessage = state.progressMessage,
+                    onCancel = onCancelReading,
+                )
+                ImportStep.Review -> {
+                    val review = state.review
+                    if (review == null) {
+                        ImportPickScreen(
+                            bank = state.bank,
+                            error = "could not open file",
+                            onSelectBank = onSelectBank,
+                            onBrowse = onBrowse,
+                            onBack = onBack,
+                        )
+                    } else {
+                        ImportReviewScreen(
+                            review = review,
+                            accounts = state.accounts,
+                            categories = state.categories,
+                            selectedAccountId = state.selectedAccountId,
+                            bank = state.bank,
+                            editingRowId = state.editingRowId,
+                            onSelectAccount = onSelectAccount,
+                            onCreateAccount = onCreateAccount,
+                            onOpenRow = onOpenRow,
+                            onDismissEditor = onDismissEditor,
+                            onApplyEditor = onApplyEditor,
+                            onImport = onImport,
+                            onBack = onBackFromReview,
+                        )
+                    }
+                }
+                ImportStep.Done -> {
+                    val result = state.saveResult
+                    if (result != null) {
+                        ImportDoneScreen(
+                            result = result,
+                            accountName = state.savedAccountName,
+                            spentAdded = state.spentAdded,
+                            receivedAdded = state.receivedAdded,
+                            onSeeDashboard = onSeeDashboard,
+                            onUndo = onUndo,
+                            onImportAnother = onImportAnother,
+                        )
+                    }
                 }
             }
         }

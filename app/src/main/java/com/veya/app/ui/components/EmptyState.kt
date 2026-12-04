@@ -18,6 +18,7 @@ import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaPreview
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.veyaStaggerEnter
 
 @Composable
 fun EmptyState(
@@ -36,10 +37,20 @@ fun EmptyState(
             imageVector = icon,
             contentDescription = null,
             tint = VeyaColors.text3,
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier
+                .size(40.dp)
+                .veyaStaggerEnter(0),
         )
-        Text(text = message, style = VeyaType.body.copy(color = VeyaColors.text2))
-        SecondaryButton(label = actionLabel, onClick = onAction)
+        Text(
+            text = message,
+            style = VeyaType.body.copy(color = VeyaColors.text2),
+            modifier = Modifier.veyaStaggerEnter(1),
+        )
+        SecondaryButton(
+            label = actionLabel,
+            onClick = onAction,
+            modifier = Modifier.veyaStaggerEnter(2),
+        )
     }
 }
 

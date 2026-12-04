@@ -41,6 +41,7 @@ import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.veyaStaggerEnter
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -339,17 +340,31 @@ fun HomeEmptyCard(
     onImport: () -> Unit,
     onAdd: () -> Unit,
 ) {
-    VCard(modifier = Modifier.fillMaxWidth()) {
+    VCard(modifier = Modifier.fillMaxWidth().veyaStaggerEnter(0)) {
         Column {
-            Text(text = "Nothing here yet", style = VeyaType.section)
+            Text(
+                text = "Nothing here yet",
+                style = VeyaType.section,
+                modifier = Modifier.veyaStaggerEnter(1),
+            )
             Text(
                 text = "Import a statement or add a transaction to see your day.",
                 style = VeyaType.caption,
-                modifier = Modifier.padding(top = VeyaSpacing.xs, bottom = VeyaSpacing.md),
+                modifier = Modifier
+                    .padding(top = VeyaSpacing.xs, bottom = VeyaSpacing.md)
+                    .veyaStaggerEnter(2),
             )
-            PrimaryButton(label = "Import a statement", onClick = onImport)
+            PrimaryButton(
+                label = "Import a statement",
+                onClick = onImport,
+                modifier = Modifier.veyaStaggerEnter(3),
+            )
             Spacer(Modifier.height(VeyaSpacing.sm))
-            SecondaryButton(label = "Add manually", onClick = onAdd)
+            SecondaryButton(
+                label = "Add manually",
+                onClick = onAdd,
+                modifier = Modifier.veyaStaggerEnter(4),
+            )
         }
     }
 }

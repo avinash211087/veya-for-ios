@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +48,18 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.veyaStaggerEnter
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import com.veya.app.ui.theme.LocalVeyaUi
+import com.veya.app.ui.theme.VeyaMotion
 
 @Composable
 fun OnboardingRoute(
@@ -76,25 +89,44 @@ fun OnboardingScreen(
     onChoice: (OnboardingChoice) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val animations = LocalVeyaUi.current.animationsEnabled
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(VeyaColors.bg)
             .padding(horizontal = VeyaSpacing.screenHorizontal, vertical = VeyaSpacing.xl),
     ) {
-        when (state.step) {
-            OnboardingStep.Welcome -> WelcomeStep(onWelcomeNext)
-            OnboardingStep.AboutYou -> AboutYouStep(
-                state = state,
-                onNameChange = onNameChange,
-                onPaydayDelta = onPaydayDelta,
-                onBudgetChange = onBudgetChange,
-                onAboutNext = onAboutNext,
-            )
-            OnboardingStep.GetStarted -> GetStartedStep(
-                busy = state.busy,
-                onChoice = onChoice,
-            )
+        AnimatedContent(
+            targetState = state.step,
+            transitionSpec = {
+                if (!animations) {
+                    EnterTransition.None togetherWith ExitTransition.None
+                } else {
+                    (
+                        fadeIn(tween(VeyaMotion.enterMs)) +
+                            slideInHorizontally(tween(VeyaMotion.enterMs)) { it / 16 }
+                        ) togetherWith (
+                        fadeOut(tween(VeyaMotion.exitMs)) +
+                            slideOutHorizontally(tween(VeyaMotion.exitMs)) { -it / 20 }
+                        )
+                }
+            },
+            label = "onboardingStep",
+        ) { step ->
+            when (step) {
+                OnboardingStep.Welcome -> WelcomeStep(onWelcomeNext)
+                OnboardingStep.AboutYou -> AboutYouStep(
+                    state = state,
+                    onNameChange = onNameChange,
+                    onPaydayDelta = onPaydayDelta,
+                    onBudgetChange = onBudgetChange,
+                    onAboutNext = onAboutNext,
+                )
+                OnboardingStep.GetStarted -> GetStartedStep(
+                    busy = state.busy,
+                    onChoice = onChoice,
+                )
+            }
         }
     }
 }
@@ -106,17 +138,22 @@ private fun WelcomeStep(onNext: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        VeyaWordmark()
+        Box(modifier = Modifier.veyaStaggerEnter(0)) {
+            VeyaWordmark()
+        }
         Spacer(Modifier.height(VeyaSpacing.md))
         Text(
             text = stringResource(R.string.onboarding_tagline),
             style = VeyaType.body.copy(color = VeyaColors.text2),
+            modifier = Modifier.veyaStaggerEnter(1),
         )
         Spacer(Modifier.height(VeyaSpacing.xxl))
-        PrimaryButton(
-            label = stringResource(R.string.get_started),
-            onClick = onNext,
-        )
+        Box(modifier = Modifier.veyaStaggerEnter(2)) {
+            PrimaryButton(
+                label = stringResource(R.string.get_started),
+                onClick = onNext,
+            )
+        }
     }
 }
 
@@ -129,50 +166,62 @@ private fun AboutYouStep(
     onAboutNext: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(text = stringResource(R.string.about_you), style = VeyaType.largeTitle)
+        Text(
+            text = stringResource(R.string.about_you),
+            style = VeyaType.largeTitle,
+            modifier = Modifier.veyaStaggerEnter(0),
+        )
         Spacer(Modifier.height(VeyaSpacing.xl))
 
-        FieldLabel(stringResource(R.string.first_name))
-        OnboardingField(
-            value = state.name,
-            onValueChange = onNameChange,
-            isError = state.nameError,
-        )
-        Spacer(Modifier.height(VeyaSpacing.lg))
-
-        FieldLabel(stringResource(R.string.payday))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(VeyaSpacing.sm),
-        ) {
-            StepperButton(
-                icon = Icons.Outlined.Remove,
-                contentDescription = "Decrease payday",
-                onClick = { onPaydayDelta(-1) },
-            )
-            Text(text = state.payday.toString(), style = VeyaType.title)
-            StepperButton(
-                icon = Icons.Outlined.Add,
-                contentDescription = "Increase payday",
-                onClick = { onPaydayDelta(1) },
+        Column(modifier = Modifier.veyaStaggerEnter(1)) {
+            FieldLabel(stringResource(R.string.first_name))
+            OnboardingField(
+                value = state.name,
+                onValueChange = onNameChange,
+                isError = state.nameError,
             )
         }
         Spacer(Modifier.height(VeyaSpacing.lg))
 
-        FieldLabel(stringResource(R.string.monthly_budget))
-        OnboardingField(
-            value = state.budgetText,
-            onValueChange = onBudgetChange,
-            isError = state.budgetError,
-            keyboardType = KeyboardType.Decimal,
-            prefix = "₹",
-        )
+        Column(modifier = Modifier.veyaStaggerEnter(2)) {
+            FieldLabel(stringResource(R.string.payday))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(VeyaSpacing.sm),
+            ) {
+                StepperButton(
+                    icon = Icons.Outlined.Remove,
+                    contentDescription = "Decrease payday",
+                    onClick = { onPaydayDelta(-1) },
+                )
+                Text(text = state.payday.toString(), style = VeyaType.title)
+                StepperButton(
+                    icon = Icons.Outlined.Add,
+                    contentDescription = "Increase payday",
+                    onClick = { onPaydayDelta(1) },
+                )
+            }
+        }
+        Spacer(Modifier.height(VeyaSpacing.lg))
+
+        Column(modifier = Modifier.veyaStaggerEnter(3)) {
+            FieldLabel(stringResource(R.string.monthly_budget))
+            OnboardingField(
+                value = state.budgetText,
+                onValueChange = onBudgetChange,
+                isError = state.budgetError,
+                keyboardType = KeyboardType.Decimal,
+                prefix = "₹",
+            )
+        }
 
         Spacer(modifier = Modifier.weight(1f))
-        PrimaryButton(
-            label = stringResource(R.string.continue_label),
-            onClick = onAboutNext,
-        )
+        Box(modifier = Modifier.veyaStaggerEnter(4)) {
+            PrimaryButton(
+                label = stringResource(R.string.continue_label),
+                onClick = onAboutNext,
+            )
+        }
     }
 }
 
@@ -182,13 +231,18 @@ private fun GetStartedStep(
     onChoice: (OnboardingChoice) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Text(text = stringResource(R.string.get_started), style = VeyaType.largeTitle)
+        Text(
+            text = stringResource(R.string.get_started),
+            style = VeyaType.largeTitle,
+            modifier = Modifier.veyaStaggerEnter(0),
+        )
         Spacer(Modifier.height(VeyaSpacing.xl))
         ChoiceCard(
             title = stringResource(R.string.import_a_statement),
             icon = Icons.Outlined.Download,
             enabled = !busy,
             onClick = { onChoice(OnboardingChoice.ImportStatement) },
+            staggerIndex = 1,
         )
         Spacer(Modifier.height(VeyaSpacing.sm))
         ChoiceCard(
@@ -196,6 +250,7 @@ private fun GetStartedStep(
             icon = Icons.Outlined.Add,
             enabled = !busy,
             onClick = { onChoice(OnboardingChoice.AddTransaction) },
+            staggerIndex = 2,
         )
         Spacer(Modifier.height(VeyaSpacing.sm))
         ChoiceCard(
@@ -203,6 +258,7 @@ private fun GetStartedStep(
             icon = Icons.Outlined.Explore,
             enabled = !busy,
             onClick = { onChoice(OnboardingChoice.ExploreSample) },
+            staggerIndex = 3,
         )
     }
 }
@@ -213,10 +269,12 @@ private fun ChoiceCard(
     icon: ImageVector,
     enabled: Boolean,
     onClick: () -> Unit,
+    staggerIndex: Int = 0,
 ) {
     VCard(
         modifier = Modifier
             .fillMaxWidth()
+            .veyaStaggerEnter(staggerIndex)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
     ) {
         Row(
