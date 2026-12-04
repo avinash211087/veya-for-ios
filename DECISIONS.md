@@ -107,3 +107,11 @@ User feedback: app felt too normal. Overrides brief §4.2 system-sans and §10 �
 | Glass UI | Translucent `glass` / `glassRaised` fills, specular veils on `GlassSurface` / `VCard` / `GlassBar`; sheet `WindowBlurEffect` (API 31+ `FLAG_BLUR_BEHIND` / API 33 `setBackgroundBlurRadius`) | Liquid-glass without purple AI-slop; Compose cannot sample true backdrop for in-tree layers |
 | Gemini model | No picker; `GeminiModelResolver` + optional `listModels` on save/test; default `gemini-2.0-flash` | User should not choose; best available auto-selected; key stays encrypted |
 | Lime scarcity | Unchanged — accent only for progress, income, FAB glow, active toggles/tabs | Brand constraint |
+
+## Core flows + motion QA (post PR #15)
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Gemini HTTP tests | OkHttp **MockWebServer** (`testImplementation`); `GeminiClient` test ctor takes `readKey` + `baseUrl` | Live Gemini needs a real key; mocked OkHttp covers header-not-URL, no-key, listModels, errors |
+| Key masking | `GeminiKeyStore.maskApiKey` pure helper | Unit-testable without EncryptedSharedPreferences / Keystore on JVM |
+| Remaining static motion | Import step `AnimatedContent` + stagger; onboarding step slide; settings/empty/sheets/dialogs stagger via `veyaStaggerEnter` | Same glass motion language; still gated by system Remove animations |

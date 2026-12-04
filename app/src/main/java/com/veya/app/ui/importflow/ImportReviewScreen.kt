@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +48,7 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import com.veya.app.ui.theme.VeyaSizes
+import com.veya.app.ui.theme.veyaStaggerEnter
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -92,9 +94,13 @@ fun ImportReviewScreen(
             .fillMaxWidth()
             .verticalScroll(rememberScrollState()),
     ) {
-        Text(text = "Review", style = VeyaType.largeTitle)
+        Text(
+            text = "Review",
+            style = VeyaType.largeTitle,
+            modifier = Modifier.veyaStaggerEnter(0),
+        )
         Spacer(Modifier.height(VeyaSpacing.md))
-        VCard(modifier = Modifier.fillMaxWidth()) {
+        VCard(modifier = Modifier.fillMaxWidth().veyaStaggerEnter(1)) {
             Column {
                 Text(text = review.fileName, style = VeyaType.section)
                 Spacer(Modifier.height(VeyaSpacing.xs))
@@ -113,10 +119,16 @@ fun ImportReviewScreen(
             }
         }
         Spacer(Modifier.height(VeyaSpacing.md))
-        Text(text = "Save to", style = VeyaType.caption.copy(color = VeyaColors.text2))
+        Text(
+            text = "Save to",
+            style = VeyaType.caption.copy(color = VeyaColors.text2),
+            modifier = Modifier.veyaStaggerEnter(2),
+        )
         Spacer(Modifier.height(VeyaSpacing.xs))
         Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            modifier = Modifier
+                .horizontalScroll(rememberScrollState())
+                .veyaStaggerEnter(2),
             horizontalArrangement = Arrangement.spacedBy(VeyaSpacing.xs),
         ) {
             accounts.forEach { account ->
@@ -133,7 +145,7 @@ fun ImportReviewScreen(
             )
         }
         Spacer(Modifier.height(VeyaSpacing.md))
-        VCard(modifier = Modifier.fillMaxWidth()) {
+        VCard(modifier = Modifier.fillMaxWidth().veyaStaggerEnter(3)) {
             Column(verticalArrangement = Arrangement.spacedBy(VeyaSpacing.xxs)) {
                 ImportReviewCopy.countsLines(review).forEach { line ->
                     Text(text = line, style = VeyaType.caption.copy(color = VeyaColors.text2))
@@ -142,42 +154,48 @@ fun ImportReviewScreen(
         }
         Spacer(Modifier.height(VeyaSpacing.lg))
 
-        ReviewSection(
-            title = "Needs correction · ${review.needsCorrection.size}",
-            subtitle = "Tap a row to fill in what's missing.",
-            rows = review.needsCorrection,
-            onOpen = onOpenRow,
-            highlightMissing = true,
-        )
-        ReviewSection(
-            title = "May already be saved · ${review.possibleDuplicates.size}",
-            subtitle = "Tap a row to import it anyway.",
-            rows = review.possibleDuplicates,
-            onOpen = onOpenRow,
-        )
-        ReviewSection(
-            title = "Ready to import · ${review.ready.size}",
-            subtitle = null,
-            rows = review.ready,
-            onOpen = onOpenRow,
-        )
-        ReviewSection(
-            title = "Duplicates, skipped · ${review.provenDuplicates.size}",
-            subtitle = null,
-            rows = review.provenDuplicates,
-            onOpen = onOpenRow,
-        )
-        ReviewSection(
-            title = "Failed, cancelled or reversed, not imported · ${review.excluded.size}",
-            subtitle = null,
-            rows = review.excluded,
-            onOpen = onOpenRow,
-        )
+        Column(modifier = Modifier.veyaStaggerEnter(4)) {
+            ReviewSection(
+                title = "Needs correction · ${review.needsCorrection.size}",
+                subtitle = "Tap a row to fill in what's missing.",
+                rows = review.needsCorrection,
+                onOpen = onOpenRow,
+                highlightMissing = true,
+            )
+            ReviewSection(
+                title = "May already be saved · ${review.possibleDuplicates.size}",
+                subtitle = "Tap a row to import it anyway.",
+                rows = review.possibleDuplicates,
+                onOpen = onOpenRow,
+            )
+            ReviewSection(
+                title = "Ready to import · ${review.ready.size}",
+                subtitle = null,
+                rows = review.ready,
+                onOpen = onOpenRow,
+            )
+            ReviewSection(
+                title = "Duplicates, skipped · ${review.provenDuplicates.size}",
+                subtitle = null,
+                rows = review.provenDuplicates,
+                onOpen = onOpenRow,
+            )
+            ReviewSection(
+                title = "Failed, cancelled or reversed, not imported · ${review.excluded.size}",
+                subtitle = null,
+                rows = review.excluded,
+                onOpen = onOpenRow,
+            )
+        }
 
         Spacer(Modifier.height(VeyaSpacing.lg))
-        PrimaryButton(label = buttonLabel, onClick = onImport, enabled = buttonEnabled)
+        Box(modifier = Modifier.veyaStaggerEnter(5)) {
+            PrimaryButton(label = buttonLabel, onClick = onImport, enabled = buttonEnabled)
+        }
         Spacer(Modifier.height(VeyaSpacing.sm))
-        SecondaryButton(label = "Back", onClick = onBack)
+        Box(modifier = Modifier.veyaStaggerEnter(6)) {
+            SecondaryButton(label = "Back", onClick = onBack)
+        }
         Spacer(Modifier.height(VeyaSpacing.xl))
     }
 
@@ -318,9 +336,17 @@ private fun ImportRowEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = VeyaColors.surface,
-        title = { Text("Edit transaction") },
+        title = {
+            Text(
+                text = "Edit transaction",
+                modifier = Modifier.veyaStaggerEnter(0, key = item.id),
+            )
+        },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(VeyaSpacing.sm)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(VeyaSpacing.sm),
+                modifier = Modifier.veyaStaggerEnter(1, key = item.id),
+            ) {
                 EditorField(label = "Merchant", value = merchant, onValueChange = { merchant = it })
                 EditorField(label = "Amount", value = amountText, onValueChange = { amountText = it })
                 SegmentedControl(

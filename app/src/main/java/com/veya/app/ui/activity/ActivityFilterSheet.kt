@@ -29,6 +29,7 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import com.veya.app.ui.theme.VeyaSizes
+import com.veya.app.ui.theme.veyaStaggerEnter
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -70,8 +71,13 @@ fun ActivityFilterSheet(
                 .padding(horizontal = VeyaSpacing.screenHorizontal)
                 .padding(bottom = VeyaSpacing.xl),
         ) {
-            Text(text = "More filters", style = VeyaType.title)
+            Text(
+                text = "More filters",
+                style = VeyaType.title,
+                modifier = Modifier.veyaStaggerEnter(0),
+            )
             Spacer(Modifier.height(VeyaSpacing.md))
+            Column(modifier = Modifier.veyaStaggerEnter(1)) {
             FilterField(
                 label = "From date (YYYY-MM-DD)",
                 value = dateFromText,
@@ -133,6 +139,7 @@ fun ActivityFilterSheet(
             )
             Spacer(Modifier.height(VeyaSpacing.sm))
             SecondaryButton(label = "Clear", onClick = onClear)
+            }
         }
     }
 }

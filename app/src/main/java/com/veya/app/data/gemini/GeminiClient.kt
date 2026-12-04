@@ -16,21 +16,23 @@ import javax.inject.Singleton
  * Plain OkHttp Gemini calls. API key goes in `x-goog-api-key` — never in the URL.
  */
 @Singleton
-class GeminiClient @Inject constructor(
-    private val keyStore: GeminiKeyStore,
+class GeminiClient(
+    private val readKey: () -> String?,
+    private val client: OkHttpClient,
+    private val baseUrl: String,
 ) {
+    @Inject
+    constructor(keyStore: GeminiKeyStore) : this(
+        readKey = { keyStore.readKey() },
+        client = defaultHttpClient(),
+        baseUrl = DEFAULT_BASE_URL,
+    )
+
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
         encodeDefaults = true
     }
-
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(20, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .writeTimeout(20, TimeUnit.SECONDS)
-        .callTimeout(20, TimeUnit.SECONDS)
-        .build()
 
     private val mediaType = "application/json; charset=utf-8".toMediaType()
 
@@ -39,10 +41,10 @@ class GeminiClient @Inject constructor(
      * API key goes in `x-goog-api-key` — never in the URL.
      */
     suspend fun listModels(): GeminiResult<List<String>> = withContext(Dispatchers.IO) {
-        val apiKey = keyStore.readKey()
+        val apiKey = readKey()
             ?: return@withContext GeminiResult.Err("Add a Gemini API key in AI settings.")
         val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models")
+            .url("$baseUrl/models")
             .header("x-goog-api-key", apiKey)
             .get()
             .build()
@@ -91,7 +93,7 @@ class GeminiClient @Inject constructor(
         model: String,
         prompt: String,
     ): GeminiResult<String> = withContext(Dispatchers.IO) {
-        val apiKey = keyStore.readKey()
+        val apiKey = readKey()
             ?: return@withContext GeminiResult.Err("Add a Gemini API key in AI settings.")
         val safeModel = model.ifBlank { GeminiModelResolver.DEFAULT_MODEL }
         val body = GeminiGenerateRequest(
@@ -99,7 +101,7 @@ class GeminiClient @Inject constructor(
         )
         val payload = json.encodeToString(GeminiGenerateRequest.serializer(), body)
         val request = Request.Builder()
-            .url("https://generativelanguage.googleapis.com/v1beta/models/$safeModel:generateContent")
+            .url("$baseUrl/models/$safeModel:generateContent")
             .header("x-goog-api-key", apiKey)
             .header("Content-Type", "application/json")
             .post(payload.toRequestBody(mediaType))
@@ -160,5 +162,16 @@ class GeminiClient @Inject constructor(
             .removePrefix("```")
             .removeSuffix("```")
             .trim()
+    }
+
+    companion object {
+        const val DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
+
+        fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(20, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
+            .callTimeout(20, TimeUnit.SECONDS)
+            .build()
     }
 }

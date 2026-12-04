@@ -44,14 +44,17 @@ class GeminiKeyStore @Inject constructor(
         _hasKey.value = false
     }
 
-    fun maskedKey(): String {
-        val key = readKey() ?: return ""
-        if (key.length <= 8) return "••••••••"
-        return key.take(4) + "••••" + key.takeLast(4)
-    }
+    fun maskedKey(): String = maskApiKey(readKey())
 
     companion object {
         private const val PREFS_NAME = "veya_gemini_secure"
         private const val KEY_API = "gemini_api_key"
+
+        /** Masks a key for display — never logs the raw value. */
+        fun maskApiKey(key: String?): String {
+            if (key.isNullOrBlank()) return ""
+            if (key.length <= 8) return "••••••••"
+            return key.take(4) + "••••" + key.takeLast(4)
+        }
     }
 }
