@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">veya</string>
+    <string name="amount_hidden">Amount hidden</string>
+    <string name="choose_category">Choose category</string>
+    <string name="add">Add</string>
+    <string name="import_statement">Import statement</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_activity">Activity</string>
+    <string name="nav_insights">Insights</string>
+    <string name="nav_plan">Plan</string>
+    <string name="nav_search">Search</string>
+    <string name="unlock">Unlock</string>
+    <string name="biometric_unlock_title">Unlock veya</string>
+    <string name="biometric_unlock_subtitle">Confirm it\'s you</string>
+    <string name="onboarding_tagline">Your money, understood. Privately.</string>
+    <string name="get_started">Get started</string>
+    <string name="continue_label">Continue</string>
+    <string name="about_you">About you</string>
+    <string name="first_name">First name</string>
+    <string name="payday">Payday</string>
+    <string name="monthly_budget">Monthly budget</string>
+    <string name="import_a_statement">Import a statement</string>
+    <string name="add_a_transaction">Add a transaction</string>
+    <string name="explore_sample">Explore with sample data</string>
+    <string name="nothing_here_yet">Nothing here yet</string>
+    <string name="add_manually">Add manually</string>
+    <string name="search_hint">Search merchants, notes, amounts</string>
+</resources>
