@@ -12,11 +12,18 @@ import com.veya.app.data.db.entity.CategoryKind
 import com.veya.app.data.db.entity.TransactionEntity
 import com.veya.app.data.db.entity.TxDirection
 import com.veya.app.data.db.entity.TxSource
+import com.veya.app.data.gemini.GeminiClient
+import com.veya.app.data.gemini.GeminiKeyStore
+import com.veya.app.data.gemini.GeminiPrompts
+import com.veya.app.data.gemini.GeminiResult
+import com.veya.app.data.gemini.VoiceParseResult
 import com.veya.app.data.money.MoneyFormat
+import com.veya.app.data.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -24,6 +31,7 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import java.time.Instant
 import java.time.LocalDate
+import java.time.format.DateTimeParseException
 import java.util.UUID
 import javax.inject.Inject
 
@@ -44,27 +52,38 @@ data class QuickAddUiState(
     val merchantSuggestions: List<String> = emptyList(),
     val canSave: Boolean = false,
     val saved: Boolean = false,
-    /** Gemini key not in settings yet (Phase 10) — mic stays hidden. */
     val showMic: Boolean = false,
+    val voiceStatus: String? = null,
+    val voiceListening: Boolean = false,
 )
 
 @HiltViewModel
 class QuickAddViewModel @Inject constructor(
     private val transactionDao: TransactionDao,
+    private val categoryDao: CategoryDao,
+    private val keyStore: GeminiKeyStore,
+    private val geminiClient: GeminiClient,
+    private val settingsRepository: SettingsRepository,
     accountDao: AccountDao,
-    categoryDao: CategoryDao,
 ) : ViewModel() {
 
     private val form = MutableStateFlow(QuickAddForm())
     private val saved = MutableStateFlow(false)
+    private val voiceStatus = MutableStateFlow<String?>(null)
+    private val voiceListening = MutableStateFlow(false)
+    private val filledFromVoice = MutableStateFlow(false)
+
+    private val voiceBits = combine(voiceStatus, voiceListening, keyStore.hasKey, filledFromVoice, ::VoiceBits)
+    private val flags = combine(saved, voiceBits, ::Pair)
 
     val state = combine(
         form,
-        saved,
+        flags,
         accountDao.observeAll(),
         categoryDao.observeAll(),
         transactionDao.observeAll(),
-    ) { current, isSaved, accounts, categories, txs ->
+    ) { current, flagPair, accounts, categories, txs ->
+        val (isSaved, voice) = flagPair
         val cats = categories
             .filter { cat ->
                 if (current.isCredit) {
@@ -99,7 +118,9 @@ class QuickAddViewModel @Inject constructor(
                 current.merchant.isNotBlank() &&
                 accountId != null,
             saved = isSaved,
-            showMic = false,
+            showMic = voice.hasKey,
+            voiceStatus = voice.status,
+            voiceListening = voice.listening,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -143,12 +164,45 @@ class QuickAddViewModel @Inject constructor(
         form.update { it.copy(accountId = id) }
     }
 
-    fun setDate(date: LocalDate) {
-        form.update { it.copy(date = date) }
-    }
-
     fun setNote(value: String) {
         form.update { it.copy(note = value) }
+    }
+
+    fun setListening(listening: Boolean) {
+        voiceListening.value = listening
+        if (listening) voiceStatus.value = "Listening…"
+    }
+
+    fun onVoiceText(spoken: String) {
+        if (spoken.isBlank()) {
+            voiceStatus.value = "Didn't catch that. Try again."
+            voiceListening.value = false
+            return
+        }
+        voiceListening.value = false
+        voiceStatus.value = "Filling from voice…"
+        viewModelScope.launch {
+            val settings = settingsRepository.settings.first()
+            val categories = categoryDao.observeAll().first()
+            val today = StatementDateParser.todayInIndia()
+            val prompt = GeminiPrompts.voicePrompt(spoken, today, categories.map { it.name })
+            when (val raw = geminiClient.generateJson(settings.geminiModel, prompt)) {
+                is GeminiResult.Err -> voiceStatus.value = raw.message
+                is GeminiResult.Ok -> when (val parsed = geminiClient.decodeVoice(raw.value)) {
+                    is GeminiResult.Err -> voiceStatus.value = parsed.message
+                    is GeminiResult.Ok -> {
+                        applyVoice(parsed.value, categories)
+                        filledFromVoice.value = true
+                        voiceStatus.value = "Check the fields, then save."
+                    }
+                }
+            }
+        }
+    }
+
+    fun onVoiceError(message: String) {
+        voiceListening.value = false
+        voiceStatus.value = message
     }
 
     fun save(onSaved: () -> Unit) {
@@ -161,6 +215,8 @@ class QuickAddViewModel @Inject constructor(
             val id = UUID.randomUUID().toString()
             val merchant = current.merchant.trim()
             val direction = if (current.isCredit) TxDirection.Credit else TxDirection.Debit
+            val source = if (filledFromVoice.value) TxSource.Voice else TxSource.Manual
+            val prefix = if (source == TxSource.Voice) "voice" else "manual"
             val entity = TransactionEntity(
                 id = id,
                 accountId = accountId,
@@ -171,10 +227,10 @@ class QuickAddViewModel @Inject constructor(
                 rawNarration = merchant,
                 cleanMerchant = merchant,
                 categoryId = current.categoryId,
-                source = TxSource.Manual,
+                source = source,
                 note = current.note.trim().ifBlank { null },
                 isTransfer = false,
-                dedupeHash = "manual|$accountId|${current.date}|$direction|$amount|$merchant|$id",
+                dedupeHash = "$prefix|$accountId|${current.date}|$direction|$amount|$merchant|$id",
                 createdAt = now,
                 updatedAt = now,
                 isSample = false,
@@ -185,8 +241,41 @@ class QuickAddViewModel @Inject constructor(
         }
     }
 
+    private fun applyVoice(result: VoiceParseResult, categories: List<CategoryEntity>) {
+        val amount = result.amount?.let { MoneyFormat.parseAmountOnly(it) }
+        val isCredit = result.direction?.equals("credit", ignoreCase = true) == true
+        val date = result.date?.let {
+            try {
+                LocalDate.parse(it.trim())
+            } catch (_: DateTimeParseException) {
+                null
+            }
+        }
+        val categoryId = result.category?.let { name ->
+            categories.firstOrNull { it.name.equals(name, ignoreCase = true) }?.id
+        }
+        form.update { current ->
+            current.copy(
+                amountDigits = amount?.stripTrailingZeros()?.toPlainString()
+                    ?: current.amountDigits,
+                isCredit = isCredit,
+                merchant = result.merchant?.trim()?.takeIf { it.isNotEmpty() } ?: current.merchant,
+                categoryId = categoryId ?: current.categoryId,
+                date = date ?: current.date,
+                note = result.note?.trim().orEmpty().ifBlank { current.note },
+            )
+        }
+    }
+
     private fun parseAmountDigits(raw: String): BigDecimal? {
         if (raw.isBlank() || raw == ".") return null
         return MoneyFormat.parseAmountOnly(raw)?.setScale(2, RoundingMode.HALF_UP)
     }
+
+    private data class VoiceBits(
+        val status: String?,
+        val listening: Boolean,
+        val hasKey: Boolean,
+        val filledFromVoice: Boolean,
+    )
 }

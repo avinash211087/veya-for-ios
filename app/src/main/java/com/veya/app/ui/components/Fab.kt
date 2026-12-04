@@ -41,6 +41,7 @@ import com.veya.app.ui.theme.VeyaType
 fun Fab(
     onQuickAdd: () -> Unit,
     onImportStatement: () -> Unit,
+    onAskVeya: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -92,6 +93,15 @@ fun Fab(
                 onClick = {
                     menuOpen = false
                     onImportStatement()
+                },
+            )
+            DropdownMenuItem(
+                text = {
+                    Text(text = "Ask Veya", style = VeyaType.body)
+                },
+                onClick = {
+                    menuOpen = false
+                    onAskVeya()
                 },
             )
         }

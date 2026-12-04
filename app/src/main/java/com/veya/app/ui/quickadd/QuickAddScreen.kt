@@ -1,5 +1,14 @@
 package com.veya.app.ui.quickadd
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,15 +30,19 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.veya.app.R
@@ -44,6 +57,7 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun QuickAddRoute(
@@ -65,6 +79,13 @@ fun QuickAddRoute(
         onSetAccount = viewModel::setAccount,
         onSetNote = viewModel::setNote,
         onSave = { viewModel.save(onBack) },
+        onMic = { spokenOrNull, error ->
+            when {
+                error != null -> viewModel.onVoiceError(error)
+                spokenOrNull != null -> viewModel.onVoiceText(spokenOrNull)
+            }
+        },
+        onListening = viewModel::setListening,
     )
 }
 
@@ -80,6 +101,8 @@ fun QuickAddScreen(
     onSetAccount: (String) -> Unit,
     onSetNote: (String) -> Unit,
     onSave: () -> Unit,
+    onMic: (spoken: String?, error: String?) -> Unit = { _, _ -> },
+    onListening: (Boolean) -> Unit = {},
 ) {
     SecureFlagEffect()
     val form = state.form
@@ -180,12 +203,105 @@ fun QuickAddScreen(
             onValueChange = onSetNote,
             placeholder = "Optional",
         )
-        // Mic hidden without Gemini key (Phase 10).
+        if (state.showMic) {
+            Spacer(Modifier.height(VeyaSpacing.md))
+            VoiceMicButton(
+                listening = state.voiceListening,
+                onListening = onListening,
+                onResult = onMic,
+            )
+            state.voiceStatus?.let {
+                Spacer(Modifier.height(VeyaSpacing.xs))
+                Text(text = it, style = VeyaType.caption.copy(color = VeyaColors.text3))
+            }
+        }
         Spacer(Modifier.height(VeyaSpacing.lg))
         PrimaryButton(label = "Save", onClick = onSave, enabled = state.canSave)
         Spacer(Modifier.height(VeyaSpacing.sm))
         SecondaryButton(label = "Cancel", onClick = onBack)
     }
+}
+
+@Composable
+private fun VoiceMicButton(
+    listening: Boolean,
+    onListening: (Boolean) -> Unit,
+    onResult: (spoken: String?, error: String?) -> Unit,
+) {
+    val context = LocalContext.current
+    val recognizer = remember {
+        if (SpeechRecognizer.isRecognitionAvailable(context)) {
+            SpeechRecognizer.createSpeechRecognizer(context)
+        } else {
+            null
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { recognizer?.destroy() }
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            startListening(recognizer, onListening, onResult)
+        } else {
+            onResult(null, "Microphone permission needed for voice entry.")
+        }
+    }
+
+    SecondaryButton(
+        label = if (listening) "Listening…" else "Voice entry",
+        onClick = {
+            if (recognizer == null) {
+                onResult(null, "Speech recognition isn't available on this device.")
+                return@SecondaryButton
+            }
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.RECORD_AUDIO,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                startListening(recognizer, onListening, onResult)
+            } else {
+                permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        },
+        enabled = !listening,
+    )
+}
+
+private fun startListening(
+    recognizer: SpeechRecognizer?,
+    onListening: (Boolean) -> Unit,
+    onResult: (spoken: String?, error: String?) -> Unit,
+) {
+    if (recognizer == null) return
+    recognizer.setRecognitionListener(object : RecognitionListener {
+        override fun onReadyForSpeech(params: Bundle?) = onListening(true)
+        override fun onBeginningOfSpeech() = Unit
+        override fun onRmsChanged(rmsdB: Float) = Unit
+        override fun onBufferReceived(buffer: ByteArray?) = Unit
+        override fun onEndOfSpeech() = onListening(false)
+        override fun onError(error: Int) {
+            onListening(false)
+            onResult(null, "Couldn't hear that. Try again.")
+        }
+        override fun onResults(results: Bundle?) {
+            onListening(false)
+            val spoken = results
+                ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                ?.firstOrNull()
+            onResult(spoken, null)
+        }
+        override fun onPartialResults(partialResults: Bundle?) = Unit
+        override fun onEvent(eventType: Int, params: Bundle?) = Unit
+    })
+    val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+        putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+    }
+    recognizer.startListening(intent)
 }
 
 @Composable

@@ -51,6 +51,7 @@ fun VeyaShell(
             Fab(
                 onQuickAdd = { navController.navigate(Routes.QUICK_ADD) },
                 onImportStatement = { navController.navigate(Routes.IMPORT) },
+                onAskVeya = { navController.navigate(Routes.ASK_VEYA) },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(

@@ -8,6 +8,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.veya.app.ui.activity.ActivityRoute
+import com.veya.app.ui.aisettings.AiSettingsRoute
+import com.veya.app.ui.ask.AskVeyaRoute
 import com.veya.app.ui.detail.TransactionDetailRoute
 import com.veya.app.ui.home.HomeRoute
 import com.veya.app.ui.importflow.ImportFlowRoute
@@ -123,6 +125,18 @@ fun VeyaNavHost(
             }
             composable(Routes.RECAP) {
                 RecapRoute(onClose = { navController.popBackStack() })
+            }
+            composable(Routes.ASK_VEYA) {
+                AskVeyaRoute(
+                    onBack = { navController.popBackStack() },
+                    onOpenAiSettings = { navController.navigate(Routes.AI_SETTINGS) },
+                    onOpenTransaction = { id ->
+                        navController.navigate(Routes.transaction(id))
+                    },
+                )
+            }
+            composable(Routes.AI_SETTINGS) {
+                AiSettingsRoute(onBack = { navController.popBackStack() })
             }
         }
     }

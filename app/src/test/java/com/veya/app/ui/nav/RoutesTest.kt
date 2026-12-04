@@ -40,4 +40,12 @@ class RoutesTest {
         assertFalse(Routes.showsFab(Routes.CATEGORY))
         assertFalse(Routes.showsFab(Routes.RECAP))
     }
+
+    @Test
+    fun askVeyaAndAiSettingsHideChrome() {
+        assertFalse(Routes.showsBottomBar(Routes.ASK_VEYA))
+        assertFalse(Routes.showsBottomBar(Routes.AI_SETTINGS))
+        assertFalse(Routes.showsFab(Routes.ASK_VEYA))
+        assertFalse(Routes.showsFab(Routes.AI_SETTINGS))
+    }
 }

@@ -13,6 +13,8 @@ object Routes {
     const val TRANSACTION = "transaction/{transactionId}"
     const val CATEGORY = "category/{categoryId}"
     const val RECAP = "recap"
+    const val ASK_VEYA = "ask_veya"
+    const val AI_SETTINGS = "ai_settings"
 
     fun transaction(id: String): String = "transaction/$id"
 
