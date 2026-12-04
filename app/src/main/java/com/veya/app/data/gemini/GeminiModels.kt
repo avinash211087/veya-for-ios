@@ -78,3 +78,15 @@ sealed class GeminiResult<out T> {
     data class Ok<T>(val value: T) : GeminiResult<T>()
     data class Err(val message: String, val timedOut: Boolean = false) : GeminiResult<Nothing>()
 }
+
+@Serializable
+data class GeminiListModelsResponse(
+    val models: List<GeminiModelInfo> = emptyList(),
+    val error: GeminiErrorBody? = null,
+)
+
+@Serializable
+data class GeminiModelInfo(
+    val name: String = "",
+    val supportedGenerationMethods: List<String> = emptyList(),
+)

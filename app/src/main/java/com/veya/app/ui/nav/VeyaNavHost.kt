@@ -1,5 +1,7 @@
 package com.veya.app.ui.nav
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -26,6 +28,8 @@ import com.veya.app.ui.search.SearchRoute
 import com.veya.app.ui.settings.SettingsRoute
 import com.veya.app.ui.share.ShareConfirmRoute
 import com.veya.app.ui.shell.VeyaShell
+import com.veya.app.ui.theme.LocalVeyaUi
+import com.veya.app.ui.theme.VeyaMotion
 
 @Composable
 fun VeyaNavHost(
@@ -33,11 +37,42 @@ fun VeyaNavHost(
     startDestination: String,
     modifier: Modifier = Modifier,
 ) {
+    val animations = LocalVeyaUi.current.animationsEnabled
     VeyaShell(navController = navController) {
         NavHost(
             navController = navController,
             startDestination = startDestination,
             modifier = modifier,
+            enterTransition = {
+                if (!animations) {
+                    EnterTransition.None
+                } else if (
+                    initialState.destination.route in Routes.mainTabs &&
+                    targetState.destination.route in Routes.mainTabs
+                ) {
+                    VeyaMotion.tabEnter
+                } else {
+                    VeyaMotion.navEnter
+                }
+            },
+            exitTransition = {
+                if (!animations) {
+                    ExitTransition.None
+                } else if (
+                    initialState.destination.route in Routes.mainTabs &&
+                    targetState.destination.route in Routes.mainTabs
+                ) {
+                    VeyaMotion.tabExit
+                } else {
+                    VeyaMotion.navExit
+                }
+            },
+            popEnterTransition = {
+                if (!animations) EnterTransition.None else VeyaMotion.navPopEnter
+            },
+            popExitTransition = {
+                if (!animations) ExitTransition.None else VeyaMotion.navPopExit
+            },
         ) {
             composable(Routes.ONBOARDING) {
                 OnboardingRoute(

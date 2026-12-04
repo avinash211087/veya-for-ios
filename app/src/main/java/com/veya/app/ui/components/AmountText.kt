@@ -1,7 +1,7 @@
 package com.veya.app.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
+import com.veya.app.ui.theme.VeyaMotion
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -76,7 +76,7 @@ fun AmountText(
     LaunchedEffect(target, animate, ui.animationsEnabled) {
         if (animate && ui.animationsEnabled) {
             progress.snapTo(0f)
-            progress.animateTo(1f, animationSpec = tween(durationMillis = 450))
+            progress.animateTo(1f, animationSpec = VeyaMotion.springSoft())
         } else {
             progress.snapTo(1f)
         }

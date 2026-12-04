@@ -30,6 +30,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.veya.app.ui.components.AmountKind
 import com.veya.app.ui.components.AmountText
+import com.veya.app.ui.components.GlassSurface
 import com.veya.app.ui.components.PrimaryButton
 import com.veya.app.ui.components.SecondaryButton
 import com.veya.app.ui.components.SecureFlagEffect
@@ -38,6 +39,7 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import com.veya.app.ui.theme.VeyaSizes
+import com.veya.app.ui.theme.veyaStaggerEnter
 
 @Composable
 fun AskVeyaRoute(
@@ -79,27 +81,34 @@ fun AskVeyaScreen(
     ) {
         SecondaryButton(label = "Back", onClick = onBack)
         Spacer(Modifier.height(VeyaSpacing.md))
-        Text(text = "Ask Veya", style = VeyaType.largeTitle)
+        Text(
+            text = "Ask Veya",
+            style = VeyaType.largeTitle,
+            modifier = Modifier.veyaStaggerEnter(0),
+        )
         Spacer(Modifier.height(VeyaSpacing.xs))
         Text(
             text = "Answers are calculated on your phone. Only your question is sent to Gemini.",
             style = VeyaType.caption.copy(color = VeyaColors.text3),
+            modifier = Modifier.veyaStaggerEnter(1),
         )
         Spacer(Modifier.height(VeyaSpacing.md))
 
         if (!state.hasKey) {
-            Column(
+            GlassSurface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(VeyaColors.surface, RoundedCornerShape(VeyaRadius.card))
-                    .padding(VeyaSpacing.md),
+                    .veyaStaggerEnter(2),
             ) {
-                Text(
-                    text = "Add a Gemini API key to ask questions.",
-                    style = VeyaType.body.copy(color = VeyaColors.text2),
-                )
-                Spacer(Modifier.height(VeyaSpacing.md))
-                PrimaryButton(label = "AI settings", onClick = onOpenAiSettings)
+                val pad = Modifier.padding(VeyaSpacing.md)
+                Column(pad) {
+                    Text(
+                        text = "Add a Gemini API key to ask questions.",
+                        style = VeyaType.body.copy(color = VeyaColors.text2),
+                    )
+                    Spacer(Modifier.height(VeyaSpacing.md))
+                    PrimaryButton(label = "AI settings", onClick = onOpenAiSettings)
+                }
             }
             return
         }

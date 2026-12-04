@@ -40,8 +40,10 @@ fun BudgetEditSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = VeyaColors.surface,
+        containerColor = VeyaColors.glass,
+        tonalElevation = 0.dp,
     ) {
+        com.veya.app.ui.components.WindowBlurEffect()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -96,8 +98,10 @@ fun GoalAddSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = VeyaColors.surface,
+        containerColor = VeyaColors.glass,
+        tonalElevation = 0.dp,
     ) {
+        com.veya.app.ui.components.WindowBlurEffect()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -135,8 +139,10 @@ fun GoalMoneySheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = VeyaColors.surface,
+        containerColor = VeyaColors.glass,
+        tonalElevation = 0.dp,
     ) {
+        com.veya.app.ui.components.WindowBlurEffect()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -168,8 +174,10 @@ fun SplitAddSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = VeyaColors.surface,
+        containerColor = VeyaColors.glass,
+        tonalElevation = 0.dp,
     ) {
+        com.veya.app.ui.components.WindowBlurEffect()
         Column(
             modifier = Modifier
                 .fillMaxWidth()

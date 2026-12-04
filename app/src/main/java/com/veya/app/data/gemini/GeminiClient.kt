@@ -34,13 +34,66 @@ class GeminiClient @Inject constructor(
 
     private val mediaType = "application/json; charset=utf-8".toMediaType()
 
+    /**
+     * Lists generateContent-capable models for the saved key.
+     * API key goes in `x-goog-api-key` — never in the URL.
+     */
+    suspend fun listModels(): GeminiResult<List<String>> = withContext(Dispatchers.IO) {
+        val apiKey = keyStore.readKey()
+            ?: return@withContext GeminiResult.Err("Add a Gemini API key in AI settings.")
+        val request = Request.Builder()
+            .url("https://generativelanguage.googleapis.com/v1beta/models")
+            .header("x-goog-api-key", apiKey)
+            .get()
+            .build()
+        try {
+            client.newCall(request).execute().use { response ->
+                val raw = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    val err = runCatching {
+                        json.decodeFromString(GeminiListModelsResponse.serializer(), raw).error?.message
+                    }.getOrNull()
+                    return@withContext GeminiResult.Err(
+                        err ?: "Couldn't list models (${response.code}).",
+                    )
+                }
+                val parsed = json.decodeFromString(GeminiListModelsResponse.serializer(), raw)
+                val names = parsed.models
+                    .filter { info ->
+                        info.supportedGenerationMethods.isEmpty() ||
+                            info.supportedGenerationMethods.any {
+                                it.equals("generateContent", ignoreCase = true)
+                            }
+                    }
+                    .map { GeminiModelResolver.normalizeName(it.name) }
+                    .filter { it.isNotBlank() }
+                GeminiResult.Ok(names)
+            }
+        } catch (e: java.net.SocketTimeoutException) {
+            GeminiResult.Err("That took too long. Try again.", timedOut = true)
+        } catch (e: IOException) {
+            GeminiResult.Err("Couldn't reach Gemini. Check your connection and try again.")
+        }
+    }
+
+    /**
+     * Resolves the best available model: listModels when the key works,
+     * otherwise the sensible default.
+     */
+    suspend fun resolveBestModel(): String {
+        return when (val listed = listModels()) {
+            is GeminiResult.Ok -> GeminiModelResolver.pickBest(listed.value)
+            is GeminiResult.Err -> GeminiModelResolver.DEFAULT_MODEL
+        }
+    }
+
     suspend fun generateJson(
         model: String,
         prompt: String,
     ): GeminiResult<String> = withContext(Dispatchers.IO) {
         val apiKey = keyStore.readKey()
             ?: return@withContext GeminiResult.Err("Add a Gemini API key in AI settings.")
-        val safeModel = model.ifBlank { "gemini-2.0-flash" }
+        val safeModel = model.ifBlank { GeminiModelResolver.DEFAULT_MODEL }
         val body = GeminiGenerateRequest(
             contents = listOf(GeminiContent(parts = listOf(GeminiPart(text = prompt)))),
         )

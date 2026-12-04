@@ -46,6 +46,7 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.veyaStaggerEnter
 
 @Composable
 fun PlanRoute(
@@ -123,12 +124,15 @@ fun PlanScreen(
         Text(
             text = stringResource(R.string.nav_plan),
             style = VeyaType.largeTitle,
-            modifier = Modifier.padding(vertical = VeyaSpacing.md),
+            modifier = Modifier
+                .veyaStaggerEnter(0)
+                .padding(vertical = VeyaSpacing.md),
         )
         SegmentedControl(
             options = listOf("Budgets", "Bills", "Goals", "Splits"),
             selectedIndex = state.segment.ordinal,
             onSelect = onSelectSegment,
+            modifier = Modifier.veyaStaggerEnter(1),
         )
         Spacer(Modifier.height(VeyaSpacing.md))
         Column(

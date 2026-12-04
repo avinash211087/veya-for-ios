@@ -57,6 +57,7 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import com.veya.app.ui.theme.VeyaSizes
+import com.veya.app.ui.theme.veyaStaggerEnter
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -122,17 +123,22 @@ fun QuickAddScreen(
         Text(
             text = stringResource(R.string.add_a_transaction),
             style = VeyaType.largeTitle,
-            modifier = Modifier.padding(vertical = VeyaSpacing.md),
+            modifier = Modifier
+                .veyaStaggerEnter(0)
+                .padding(vertical = VeyaSpacing.md),
         )
         Text(
             text = amountPreview,
             style = VeyaType.heroAmount,
-            modifier = Modifier.padding(bottom = VeyaSpacing.md),
+            modifier = Modifier
+                .veyaStaggerEnter(1)
+                .padding(bottom = VeyaSpacing.md),
         )
         SegmentedControl(
             options = listOf("Spent", "Received"),
             selectedIndex = if (form.isCredit) 1 else 0,
             onSelect = { onSetDirection(it == 1) },
+            modifier = Modifier.veyaStaggerEnter(2),
         )
         Spacer(Modifier.height(VeyaSpacing.md))
         AmountKeypad(

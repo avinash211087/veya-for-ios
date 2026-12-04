@@ -12,6 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.veya.app.ui.theme.VeyaColors
@@ -22,8 +26,9 @@ import com.veya.app.ui.theme.VeyaSizes
 
 /**
  * Frosted bottom bar.
- * On API 31+: translucent surface (backdrop blur deferred — see DECISIONS.md).
- * Below API 31: solid [VeyaColors.surface] fallback.
+ * API 31+: translucent glass fill with specular top edge (backdrop blur is not
+ * exposed for Compose chrome; translucent layering is the supported path).
+ * Below API 31: solid surface fallback.
  */
 @Composable
 fun GlassBar(
@@ -34,10 +39,31 @@ fun GlassBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .drawBehind {
+                if (blurEra) {
+                    drawRect(
+                        brush = Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.35f),
+                            ),
+                        ),
+                    )
+                }
+            }
             .background(
-                if (blurEra) VeyaColors.surface.copy(alpha = 0.88f) else VeyaColors.surface,
+                if (blurEra) VeyaColors.glassBar else VeyaColors.surface,
             )
-            .border(width = VeyaSizes.strokeHairline, color = VeyaColors.stroke)
+            .border(width = VeyaSizes.strokeHairline, color = VeyaColors.glassStroke)
+            .drawBehind {
+                // Top hairline highlight
+                drawLine(
+                    color = VeyaColors.glassHighlight,
+                    start = Offset(0f, 0f),
+                    end = Offset(size.width, 0f),
+                    strokeWidth = VeyaSizes.strokeHairline.toPx() * 2f,
+                )
+            }
             .padding(horizontal = VeyaSpacing.lg, vertical = VeyaSpacing.sm),
         content = content,
     )
