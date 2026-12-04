@@ -48,5 +48,6 @@ Launcher / splash use the **dark** icon from the logo pack (`veya-icon-dark`).
 ## Phases
 
 Phase 1: Gradle, Hilt, tokens, shared components, brand icon/splash.  
-Phase 2 (this): Room, DataStore, FinanceMath, money/date parsers, sample data loader.  
-Next — Phase 3: navigation shell, bottom bar, FAB, app lock, onboarding.
+Phase 2: Room, DataStore, FinanceMath, money/date parsers, sample data loader.  
+Phase 3 (this): navigation shell, bottom bar + Search, FAB, app lock, onboarding.  
+Next — Phase 4: Home with real data and empty state.

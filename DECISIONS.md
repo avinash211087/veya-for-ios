@@ -35,3 +35,15 @@ Sensible defaults picked while building. Update when a later phase changes one.
 | Synthetic statement fixtures (PDF/CSV) | Deferred to Phase 6 | Phase 2 sample loader is the §12 explore dataset only |
 | Schema export | `exportSchema = false` for now | Revisit when migrations matter |
 | Destructive migration | Enabled in v1 while schema is young | Avoid blocking installs during early phases |
+
+## Phase 3
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Activity base | `FragmentActivity` | Required by `BiometricPrompt` |
+| Biometric | `androidx.biometric` 1.1.0, weak biometrics + device credential | Brief: BiometricPrompt with PIN fallback |
+| No enrollable auth | Unlock succeeds | Avoid bricking installs before Settings can guide enrollment |
+| App lock gate | Overlay on top of NavHost when `appLock && locked` | Keeps back stack; FLAG_SECURE while lock visible |
+| Tab destinations | Empty / title shells with real empty states; no invented amounts | Home sections = Phase 4; lists = Phase 5+ |
+| Quick add / Import routes | Title + Back only until Phases 5/7 | FAB and onboarding must navigate somewhere without fake forms |
+| Explore sample payday | Sample loader sets payday = 1 | Matches §12 sample month |

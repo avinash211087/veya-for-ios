@@ -1,0 +1,75 @@
+package com.veya.app.ui.nav
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.veya.app.R
+import com.veya.app.ui.activity.ActivityRoute
+import com.veya.app.ui.home.HomeRoute
+import com.veya.app.ui.insights.InsightsRoute
+import com.veya.app.ui.onboarding.OnboardingChoice
+import com.veya.app.ui.onboarding.OnboardingRoute
+import com.veya.app.ui.plan.PlanRoute
+import com.veya.app.ui.search.SearchRoute
+import com.veya.app.ui.shell.ActionPlaceholderScreen
+import com.veya.app.ui.shell.VeyaShell
+
+@Composable
+fun VeyaNavHost(
+    navController: NavHostController,
+    startDestination: String,
+    modifier: Modifier = Modifier,
+) {
+    VeyaShell(navController = navController) {
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = modifier,
+        ) {
+            composable(Routes.ONBOARDING) {
+                OnboardingRoute(
+                    onFinished = { choice ->
+                        val target = when (choice) {
+                            OnboardingChoice.ImportStatement -> Routes.IMPORT
+                            OnboardingChoice.AddTransaction -> Routes.QUICK_ADD
+                            OnboardingChoice.ExploreSample -> Routes.HOME
+                        }
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(Routes.ONBOARDING) { inclusive = true }
+                        }
+                        if (target != Routes.HOME) {
+                            navController.navigate(target)
+                        }
+                    },
+                )
+            }
+            composable(Routes.HOME) {
+                HomeRoute(
+                    onImport = { navController.navigate(Routes.IMPORT) },
+                    onAdd = { navController.navigate(Routes.QUICK_ADD) },
+                )
+            }
+            composable(Routes.ACTIVITY) {
+                ActivityRoute(onAdd = { navController.navigate(Routes.QUICK_ADD) })
+            }
+            composable(Routes.INSIGHTS) { InsightsRoute() }
+            composable(Routes.PLAN) { PlanRoute() }
+            composable(Routes.SEARCH) { SearchRoute() }
+            composable(Routes.QUICK_ADD) {
+                ActionPlaceholderScreen(
+                    title = stringResource(R.string.add_a_transaction),
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.IMPORT) {
+                ActionPlaceholderScreen(
+                    title = stringResource(R.string.import_a_statement),
+                    onBack = { navController.popBackStack() },
+                )
+            }
+        }
+    }
+}
