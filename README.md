@@ -54,5 +54,6 @@ Phase 4: Home with hero / week / subscriptions / where-it-went / recent from sto
 Phase 5: Activity (+ filters), Transaction detail, Quick add, Search.  
 Phase 6: Import engine (§7 pipeline, synthetic fixtures, §13 engine tests).  
 Phase 7: Import screens S07a–e wired to the engine.  
-Phase 8 (this): Insights, Category detail, Monthly recap (Canvas charts).  
-Next — Phase 9: Plan — Budgets, Bills, Goals, Splits.
+Phase 8: Insights, Category detail, Monthly recap (Canvas charts).  
+Phase 9 (this): Plan — Budgets, Bills, Goals, Splits.  
+Next — Phase 10: Gemini — AI settings, voice, Ask Veya.

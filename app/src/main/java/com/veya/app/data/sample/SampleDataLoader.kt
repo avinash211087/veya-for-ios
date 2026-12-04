@@ -6,6 +6,9 @@ import com.veya.app.data.db.entity.AccountType
 import com.veya.app.data.db.entity.BillCadence
 import com.veya.app.data.db.entity.BillEntity
 import com.veya.app.data.db.entity.BudgetEntity
+import com.veya.app.data.db.entity.GoalEntity
+import com.veya.app.data.db.entity.SplitEntity
+import com.veya.app.data.db.entity.SplitPerson
 import com.veya.app.data.db.entity.TransactionEntity
 import com.veya.app.data.db.entity.TxDirection
 import com.veya.app.data.db.entity.TxSource
@@ -38,11 +41,15 @@ class SampleDataLoader @Inject constructor(
         val budget = SampleData.overallBudget(now)
         val transactions = SampleData.transactions(account.id, anchorMonth, now)
         val bills = SampleData.bills()
+        val goal = SampleData.goal()
+        val split = SampleData.split()
 
         database.accountDao().upsert(account)
         database.budgetDao().upsert(budget)
         database.transactionDao().upsertAll(transactions)
         bills.forEach { database.billDao().upsert(it) }
+        database.goalDao().upsert(goal)
+        database.splitDao().upsert(split)
 
         settingsRepository.update {
             it.copy(
@@ -86,6 +93,28 @@ object SampleData {
         categoryId = null,
         amount = amount,
         createdAt = createdAt,
+        isSample = true,
+    )
+
+    fun goal() = GoalEntity(
+        id = "sample-goal-emergency",
+        name = "Emergency fund",
+        target = BigDecimal("100000.00"),
+        saved = BigDecimal("25000.00"),
+        deadline = LocalDate.of(2027, 3, 31),
+        icon = "flag",
+        isSample = true,
+    )
+
+    fun split() = SplitEntity(
+        id = "sample-split-dinner",
+        title = "Dinner",
+        total = BigDecimal("1200.00"),
+        date = LocalDate.of(2026, 11, 10),
+        people = listOf(
+            SplitPerson(name = "You", share = BigDecimal("600.00"), settled = true),
+            SplitPerson(name = "Asha", share = BigDecimal("600.00"), settled = false),
+        ),
         isSample = true,
     )
 
