@@ -31,4 +31,13 @@ class RoutesTest {
         assertFalse(Routes.showsBottomBar(Routes.TRANSACTION))
         assertFalse(Routes.showsFab(Routes.TRANSACTION))
     }
+
+    @Test
+    fun categoryAndRecapHideChrome() {
+        assertEquals("category/food_dining", Routes.category("food_dining"))
+        assertFalse(Routes.showsBottomBar(Routes.CATEGORY))
+        assertFalse(Routes.showsBottomBar(Routes.RECAP))
+        assertFalse(Routes.showsFab(Routes.CATEGORY))
+        assertFalse(Routes.showsFab(Routes.RECAP))
+    }
 }

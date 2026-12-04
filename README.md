@@ -53,5 +53,6 @@ Phase 3: navigation shell, bottom bar + Search, FAB, app lock, onboarding.
 Phase 4: Home with hero / week / subscriptions / where-it-went / recent from stored data.  
 Phase 5: Activity (+ filters), Transaction detail, Quick add, Search.  
 Phase 6: Import engine (§7 pipeline, synthetic fixtures, §13 engine tests).  
-Phase 7 (this): Import screens S07a–e wired to the engine.  
-Next — Phase 8: Insights, Category detail, Monthly recap.
+Phase 7: Import screens S07a–e wired to the engine.  
+Phase 8 (this): Insights, Category detail, Monthly recap (Canvas charts).  
+Next — Phase 9: Plan — Budgets, Bills, Goals, Splits.

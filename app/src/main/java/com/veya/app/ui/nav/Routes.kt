@@ -11,8 +11,12 @@ object Routes {
     const val QUICK_ADD = "quick_add"
     const val IMPORT = "import_statement"
     const val TRANSACTION = "transaction/{transactionId}"
+    const val CATEGORY = "category/{categoryId}"
+    const val RECAP = "recap"
 
     fun transaction(id: String): String = "transaction/$id"
+
+    fun category(id: String): String = "category/$id"
 
     val mainTabs = listOf(HOME, ACTIVITY, INSIGHTS, PLAN)
 

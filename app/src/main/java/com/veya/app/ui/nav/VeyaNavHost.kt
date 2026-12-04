@@ -11,7 +11,9 @@ import com.veya.app.ui.activity.ActivityRoute
 import com.veya.app.ui.detail.TransactionDetailRoute
 import com.veya.app.ui.home.HomeRoute
 import com.veya.app.ui.importflow.ImportFlowRoute
+import com.veya.app.ui.insights.CategoryDetailRoute
 import com.veya.app.ui.insights.InsightsRoute
+import com.veya.app.ui.insights.RecapRoute
 import com.veya.app.ui.onboarding.OnboardingChoice
 import com.veya.app.ui.onboarding.OnboardingRoute
 import com.veya.app.ui.plan.PlanRoute
@@ -60,6 +62,9 @@ fun VeyaNavHost(
                     onOpenTransaction = { id ->
                         navController.navigate(Routes.transaction(id))
                     },
+                    onCategoryClick = { id ->
+                        navController.navigate(Routes.category(id))
+                    },
                 )
             }
             composable(Routes.ACTIVITY) {
@@ -70,7 +75,12 @@ fun VeyaNavHost(
                     },
                 )
             }
-            composable(Routes.INSIGHTS) { InsightsRoute() }
+            composable(Routes.INSIGHTS) {
+                InsightsRoute(
+                    onRecap = { navController.navigate(Routes.RECAP) },
+                    onCategory = { id -> navController.navigate(Routes.category(id)) },
+                )
+            }
             composable(Routes.PLAN) { PlanRoute() }
             composable(Routes.SEARCH) {
                 SearchRoute(
@@ -99,6 +109,20 @@ fun VeyaNavHost(
                 arguments = listOf(navArgument("transactionId") { type = NavType.StringType }),
             ) {
                 TransactionDetailRoute(onBack = { navController.popBackStack() })
+            }
+            composable(
+                route = Routes.CATEGORY,
+                arguments = listOf(navArgument("categoryId") { type = NavType.StringType }),
+            ) {
+                CategoryDetailRoute(
+                    onBack = { navController.popBackStack() },
+                    onOpenTransaction = { id ->
+                        navController.navigate(Routes.transaction(id))
+                    },
+                )
+            }
+            composable(Routes.RECAP) {
+                RecapRoute(onClose = { navController.popBackStack() })
             }
         }
     }
