@@ -27,6 +27,7 @@ import com.veya.app.ui.components.SecondaryButton
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.veyaStaggerEnter
 
 @Composable
 fun SettingsRoute(
@@ -86,7 +87,11 @@ fun SettingsScreen(
     ) {
         SecondaryButton(label = "Back", onClick = onBack)
         Spacer(Modifier.height(VeyaSpacing.md))
-        Text(text = "Settings", style = VeyaType.largeTitle)
+        Text(
+            text = "Settings",
+            style = VeyaType.largeTitle,
+            modifier = Modifier.veyaStaggerEnter(0),
+        )
         Spacer(Modifier.height(VeyaSpacing.xl))
 
         SectionTitle("Security")

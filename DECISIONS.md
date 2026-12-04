@@ -95,3 +95,15 @@ Sensible defaults picked while building. Update when a later phase changes one.
 | Motion off | `Settings.Global.ANIMATOR_DURATION_SCALE` via `rememberSystemAnimationsEnabled` | Matches system “Remove animations” |
 | §13 UI tests | Compose + Robolectric in `testDebugUnitTest` (`MainFlowUiTest`) | Emulator needs KVM; this VM has no `/dev/kvm` access, so instrumented `connectedAndroidTest` cannot run here |
 | Screen sizes | `VeyaSizes` tokens for hairlines / touch / rings | §15 no hard-coded colours or sizes in screens |
+
+## Premium polish (user override, Dec 2026)
+
+User feedback: app felt too normal. Overrides brief §4.2 system-sans and §10 “subtle/quick” motion for this pass. **Kept:** dark `#0A0A0B`, scarce lime `#C5F27A`, money exactness, privacy (no analytics; Gemini-only network), wordmark period accent.
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Typeface | Bundled **Plus Jakarta Sans** (`res/font/plus_jakarta_sans_*`, OFL) via `VeyaFontFamily` | User override of “system sans”; refined iOS-like hierarchy without Inter/Roboto defaults |
+| Motion | `VeyaMotion` springs + stagger + nav/tab transitions + FAB morph + press scale; hero count-up / progress spring | High-end feel; still fully off when system animator scale is 0 |
+| Glass UI | Translucent `glass` / `glassRaised` fills, specular veils on `GlassSurface` / `VCard` / `GlassBar`; sheet `WindowBlurEffect` (API 31+ `FLAG_BLUR_BEHIND` / API 33 `setBackgroundBlurRadius`) | Liquid-glass without purple AI-slop; Compose cannot sample true backdrop for in-tree layers |
+| Gemini model | No picker; `GeminiModelResolver` + optional `listModels` on save/test; default `gemini-2.0-flash` | User should not choose; best available auto-selected; key stays encrypted |
+| Lime scarcity | Unchanged — accent only for progress, income, FAB glow, active toggles/tabs | Brand constraint |

@@ -40,6 +40,7 @@ import com.veya.app.ui.theme.VeyaPreview
 import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.veyaStaggerEnter
 import java.math.BigDecimal
 
 @Composable
@@ -122,35 +123,51 @@ fun HomeScreen(
             }
         }
 
-        Text(text = state.dateLabel, style = VeyaType.caption)
+        Text(
+            text = state.dateLabel,
+            style = VeyaType.caption,
+            modifier = Modifier.veyaStaggerEnter(0),
+        )
         Text(
             text = state.greeting,
             style = VeyaType.title,
-            modifier = Modifier.padding(bottom = VeyaSpacing.lg),
+            modifier = Modifier
+                .veyaStaggerEnter(1)
+                .padding(bottom = VeyaSpacing.lg),
         )
 
         if (!state.hasTransactions) {
-            HomeEmptyCard(onImport = onImport, onAdd = onAdd)
+            Box(modifier = Modifier.veyaStaggerEnter(2)) {
+                HomeEmptyCard(onImport = onImport, onAdd = onAdd)
+            }
         } else {
             state.hero?.let {
-                HomeHeroCard(hero = it)
+                Box(modifier = Modifier.veyaStaggerEnter(2)) {
+                    HomeHeroCard(hero = it)
+                }
                 Spacer(Modifier.height(VeyaSpacing.md))
             }
-            HomeWeekAndSubscriptions(
-                week = state.week,
-                subscriptions = state.subscriptions,
-            )
+            Box(modifier = Modifier.veyaStaggerEnter(3)) {
+                HomeWeekAndSubscriptions(
+                    week = state.week,
+                    subscriptions = state.subscriptions,
+                )
+            }
             state.whereItWent?.let { section ->
                 Spacer(Modifier.height(VeyaSpacing.xl))
-                HomeWhereItWent(section = section, onCategoryClick = onCategoryClick)
+                Box(modifier = Modifier.veyaStaggerEnter(4)) {
+                    HomeWhereItWent(section = section, onCategoryClick = onCategoryClick)
+                }
             }
             if (state.recent.isNotEmpty()) {
                 Spacer(Modifier.height(VeyaSpacing.xl))
-                HomeRecent(
-                    recent = state.recent,
-                    onSeeAll = onSeeAllActivity,
-                    onOpenTransaction = onOpenTransaction,
-                )
+                Box(modifier = Modifier.veyaStaggerEnter(5)) {
+                    HomeRecent(
+                        recent = state.recent,
+                        onSeeAll = onSeeAllActivity,
+                        onOpenTransaction = onOpenTransaction,
+                    )
+                }
             }
         }
     }

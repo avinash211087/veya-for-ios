@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.veya.app.data.gemini.GeminiClient
 import com.veya.app.data.gemini.GeminiKeyStore
+import com.veya.app.data.gemini.GeminiModelResolver
 import com.veya.app.data.gemini.GeminiResult
 import com.veya.app.data.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,20 +20,10 @@ data class AiSettingsUiState(
     val keyInput: String = "",
     val maskedKey: String = "",
     val hasKey: Boolean = false,
-    val model: String = "gemini-2.0-flash",
-    val models: List<String> = GeminiModels.OPTIONS,
+    val model: String = GeminiModelResolver.DEFAULT_MODEL,
     val statusMessage: String? = null,
     val testing: Boolean = false,
 )
-
-object GeminiModels {
-    val OPTIONS = listOf(
-        "gemini-2.0-flash",
-        "gemini-2.0-flash-lite",
-        "gemini-1.5-flash",
-        "gemini-1.5-pro",
-    )
-}
 
 @HiltViewModel
 class AiSettingsViewModel @Inject constructor(
@@ -56,7 +47,7 @@ class AiSettingsViewModel @Inject constructor(
             keyInput = input,
             maskedKey = if (hasKey) keyStore.maskedKey() else "",
             hasKey = hasKey,
-            model = settings.geminiModel,
+            model = settings.geminiModel.ifBlank { GeminiModelResolver.DEFAULT_MODEL },
             statusMessage = message,
             testing = isTesting,
         )
@@ -76,18 +67,18 @@ class AiSettingsViewModel @Inject constructor(
         keyStore.saveKey(raw)
         keyInput.value = ""
         status.value = "Key saved on this phone."
+        viewModelScope.launch { autoSelectModel(announce = true) }
     }
 
     fun removeKey() {
         keyStore.clearKey()
         keyInput.value = ""
-        status.value = "Key removed."
-    }
-
-    fun selectModel(model: String) {
         viewModelScope.launch {
-            settingsRepository.update { it.copy(geminiModel = model) }
+            settingsRepository.update {
+                it.copy(geminiModel = GeminiModelResolver.DEFAULT_MODEL)
+            }
         }
+        status.value = "Key removed."
     }
 
     fun testKey() {
@@ -99,21 +90,30 @@ class AiSettingsViewModel @Inject constructor(
                 testing.value = false
                 return@launch
             }
-            if (keyInput.value.isNotBlank() && !keyStore.hasKey.value) {
-                keyStore.saveKey(keyInput.value)
+            if (keyInput.value.isNotBlank()) {
+                keyStore.saveKey(keyInput.value.trim())
                 keyInput.value = ""
             }
-            val settings = settingsRepository.settings.first()
+            val model = autoSelectModel(announce = false)
             when (
                 val result = geminiClient.generateJson(
-                    model = settings.geminiModel,
+                    model = model,
                     prompt = """Return JSON {"ok":true} only.""",
                 )
             ) {
-                is GeminiResult.Ok -> status.value = "Key works."
+                is GeminiResult.Ok -> status.value = "Key works · using $model"
                 is GeminiResult.Err -> status.value = result.message
             }
             testing.value = false
         }
+    }
+
+    private suspend fun autoSelectModel(announce: Boolean): String {
+        val model = geminiClient.resolveBestModel()
+        settingsRepository.update { it.copy(geminiModel = model) }
+        if (announce) {
+            status.value = "Key saved · using $model"
+        }
+        return model
     }
 }

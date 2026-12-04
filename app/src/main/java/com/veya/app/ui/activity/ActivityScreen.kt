@@ -47,6 +47,7 @@ import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import com.veya.app.ui.theme.VeyaSizes
+import com.veya.app.ui.theme.veyaStaggerEnter
 import kotlinx.coroutines.launch
 
 @Composable
@@ -102,7 +103,9 @@ fun ActivityScreen(
             Text(
                 text = stringResource(R.string.nav_activity),
                 style = VeyaType.largeTitle,
-                modifier = Modifier.padding(vertical = VeyaSpacing.md),
+                modifier = Modifier
+                    .veyaStaggerEnter(0)
+                    .padding(vertical = VeyaSpacing.md),
             )
 
             if (!state.hasAnyTransactions) {

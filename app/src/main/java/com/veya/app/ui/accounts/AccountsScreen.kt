@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.veya.app.data.db.entity.AccountType
@@ -192,8 +193,10 @@ private fun AccountEditorSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = VeyaColors.surface,
+        containerColor = VeyaColors.glass,
+        tonalElevation = 0.dp,
     ) {
+        com.veya.app.ui.components.WindowBlurEffect()
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -248,8 +251,10 @@ private fun DeleteAccountSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = VeyaColors.surface,
+        containerColor = VeyaColors.glass,
+        tonalElevation = 0.dp,
     ) {
+        com.veya.app.ui.components.WindowBlurEffect()
         Column(
             modifier = Modifier
                 .fillMaxWidth()

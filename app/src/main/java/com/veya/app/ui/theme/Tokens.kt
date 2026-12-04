@@ -3,15 +3,18 @@ package com.veya.app.ui.theme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.veya.app.R
 
 /**
- * Design tokens from the Veya brief §4.2.
+ * Design tokens from the Veya brief §4.2, with premium polish overrides
+ * (Plus Jakarta Sans + glass fills) recorded in DECISIONS.md.
  * Screens and components must use these — no raw colours or sizes.
  */
 object VeyaColors {
@@ -19,6 +22,12 @@ object VeyaColors {
     val surface = Color(0xFF161618)
     val surfaceRaised = Color(0xFF1F1F22)
     val stroke = Color.White.copy(alpha = 0.08f)
+    /** Frosted glass fill — translucent over dark bg. */
+    val glass = Color(0xFF161618).copy(alpha = 0.72f)
+    val glassRaised = Color(0xFF1F1F22).copy(alpha = 0.78f)
+    val glassStroke = Color.White.copy(alpha = 0.14f)
+    val glassHighlight = Color.White.copy(alpha = 0.08f)
+    val glassBar = Color(0xFF121214).copy(alpha = 0.78f)
     val text = Color(0xFFF5F5F2)
     val text2 = Color(0xFFF5F5F2).copy(alpha = 0.60f)
     val text3 = Color(0xFFF5F5F2).copy(alpha = 0.38f)
@@ -28,6 +37,13 @@ object VeyaColors {
     val primaryButton = Color(0xFFF5F5F2)
     val primaryButtonText = Color(0xFF0A0A0B)
 }
+
+val VeyaFontFamily = FontFamily(
+    Font(R.font.plus_jakarta_sans_regular, FontWeight.Normal),
+    Font(R.font.plus_jakarta_sans_medium, FontWeight.Medium),
+    Font(R.font.plus_jakarta_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.plus_jakarta_sans_bold, FontWeight.Bold),
+)
 
 object CategoryTint {
     val foodDining = Color(0xFFB7735A)
@@ -121,13 +137,14 @@ object VeyaSizes {
 
 @Immutable
 object VeyaType {
-    private val sans = FontFamily.SansSerif
+    private val sans = VeyaFontFamily
 
     val heroAmount = TextStyle(
         fontFamily = sans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 64.sp,
-        letterSpacing = (-1.5).sp,
+        letterSpacing = (-1.8).sp,
+        lineHeight = 68.sp,
         fontFeatureSettings = "tnum",
         color = VeyaColors.text,
     )
@@ -136,6 +153,7 @@ object VeyaType {
         fontFamily = sans,
         fontWeight = FontWeight.Bold,
         fontSize = 34.sp,
+        letterSpacing = (-0.6).sp,
         color = VeyaColors.text,
     )
 
@@ -143,6 +161,7 @@ object VeyaType {
         fontFamily = sans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp,
+        letterSpacing = (-0.3).sp,
         color = VeyaColors.text,
     )
 
@@ -150,6 +169,7 @@ object VeyaType {
         fontFamily = sans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 17.sp,
+        letterSpacing = (-0.2).sp,
         color = VeyaColors.text,
     )
 
@@ -157,13 +177,16 @@ object VeyaType {
         fontFamily = sans,
         fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
+        letterSpacing = (-0.1).sp,
+        lineHeight = 22.sp,
         color = VeyaColors.text,
     )
 
     val caption = TextStyle(
         fontFamily = sans,
-        fontWeight = FontWeight.Normal,
+        fontWeight = FontWeight.Medium,
         fontSize = 13.sp,
+        letterSpacing = 0.sp,
         color = VeyaColors.text2,
     )
 
@@ -171,6 +194,7 @@ object VeyaType {
         fontFamily = sans,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
+        letterSpacing = 0.2.sp,
         color = VeyaColors.text3,
     )
 
@@ -178,6 +202,7 @@ object VeyaType {
         fontFamily = sans,
         fontWeight = FontWeight.SemiBold,
         fontSize = 15.sp,
+        letterSpacing = (-0.2).sp,
         fontFeatureSettings = "tnum",
         color = VeyaColors.text,
     )

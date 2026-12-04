@@ -31,6 +31,7 @@ import com.veya.app.ui.theme.CategoryTint
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.veyaStaggerEnter
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
@@ -71,6 +72,7 @@ fun InsightsScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .veyaStaggerEnter(0)
                 .padding(vertical = VeyaSpacing.md),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,

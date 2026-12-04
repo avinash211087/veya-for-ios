@@ -1,7 +1,6 @@
 package com.veya.app.ui.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.veya.app.ui.theme.LocalVeyaUi
 import com.veya.app.ui.theme.VeyaColors
+import com.veya.app.ui.theme.VeyaMotion
 import com.veya.app.ui.theme.VeyaPreview
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -49,7 +49,7 @@ fun VProgressBar(
     LaunchedEffect(visualFraction, animationsEnabled) {
         if (animationsEnabled) {
             animated.snapTo(0f)
-            animated.animateTo(visualFraction, animationSpec = tween(350))
+            animated.animateTo(visualFraction, animationSpec = VeyaMotion.springSoft())
         } else {
             animated.snapTo(visualFraction)
         }
