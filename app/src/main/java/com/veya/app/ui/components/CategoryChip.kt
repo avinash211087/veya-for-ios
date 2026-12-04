@@ -27,6 +27,7 @@ import com.veya.app.ui.theme.VeyaPreview
 import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.VeyaSizes
 
 @Composable
 fun CategoryChip(
@@ -52,13 +53,13 @@ fun CategoryChip(
                             color = VeyaColors.text3,
                             cornerRadius = CornerRadius(size.height / 2f, size.height / 2f),
                             style = Stroke(
-                                width = 1.dp.toPx(),
+                                width = VeyaSizes.strokeHairline.toPx(),
                                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f), 0f),
                             ),
                         )
                     }
                 } else {
-                    Modifier.border(1.dp, VeyaColors.stroke, shape)
+                    Modifier.border(VeyaSizes.strokeHairline, VeyaColors.stroke, shape)
                 },
             )
             .then(

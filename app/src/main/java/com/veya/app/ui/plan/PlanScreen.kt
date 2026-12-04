@@ -43,6 +43,7 @@ import com.veya.app.ui.components.VProgressBar
 import com.veya.app.ui.theme.CategoryTint
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaRadius
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 
@@ -405,8 +406,8 @@ private fun GoalsSegment(
 
 @Composable
 private fun GoalRing(progress: Float) {
-    Canvas(modifier = Modifier.size(56.dp)) {
-        val stroke = 6.dp.toPx()
+    Canvas(modifier = Modifier.size(VeyaSizes.progressRing)) {
+        val stroke = VeyaSizes.progressRingStroke.toPx()
         drawArc(
             color = VeyaColors.surfaceRaised,
             startAngle = -90f,

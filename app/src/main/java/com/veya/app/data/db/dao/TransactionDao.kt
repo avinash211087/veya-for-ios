@@ -17,6 +17,31 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions ORDER BY date DESC, time DESC, createdAt DESC")
     suspend fun getAllOnce(): List<TransactionEntity>
 
+    /**
+     * Date-windowed Home/Insights path — avoids loading a full lifetime of rows
+     * when amounts are stored as text (BigDecimal) and cannot be SUM'd in SQL.
+     */
+    @Query(
+        """
+        SELECT * FROM transactions
+        WHERE date BETWEEN :start AND :end
+        ORDER BY date DESC, time DESC, createdAt DESC
+        """,
+    )
+    fun observeBetween(start: LocalDate, end: LocalDate): Flow<List<TransactionEntity>>
+
+    @Query(
+        """
+        SELECT * FROM transactions
+        ORDER BY date DESC, time DESC, createdAt DESC
+        LIMIT :limit
+        """,
+    )
+    fun observeRecent(limit: Int): Flow<List<TransactionEntity>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM transactions)")
+    fun observeHasAny(): Flow<Boolean>
+
     @Query(
         """
         SELECT * FROM transactions

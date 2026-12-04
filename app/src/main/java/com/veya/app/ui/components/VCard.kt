@@ -18,6 +18,7 @@ import com.veya.app.ui.theme.VeyaPreview
 import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.VeyaSizes
 
 @Composable
 fun VCard(
@@ -30,7 +31,7 @@ fun VCard(
         modifier = modifier
             .clip(shape)
             .background(if (raised) VeyaColors.surfaceRaised else VeyaColors.surface)
-            .border(width = 1.dp, color = VeyaColors.stroke, shape = shape)
+            .border(width = VeyaSizes.strokeHairline, color = VeyaColors.stroke, shape = shape)
             .padding(VeyaSpacing.md),
         content = content,
     )

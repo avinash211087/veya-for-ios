@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.veya.app.ui.theme.LocalVeyaUi
 import com.veya.app.ui.theme.VeyaColors
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaPreview
 import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
@@ -78,7 +79,7 @@ fun MetallicCard(
                     color = Color.White.copy(alpha = 0.035f),
                     start = Offset(x, 0f),
                     end = Offset(x + size.height, size.height),
-                    strokeWidth = 1.dp.toPx(),
+                    strokeWidth = VeyaSizes.strokeHairline.toPx(),
                 )
                 x += step
             }
@@ -104,7 +105,7 @@ fun MetallicCard(
                     VeyaRadius.card.toPx(),
                     VeyaRadius.card.toPx(),
                 ),
-                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = VeyaSizes.strokeHairline.toPx()),
             )
         }
 

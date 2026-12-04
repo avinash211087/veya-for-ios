@@ -112,6 +112,9 @@ object VeyaSizes {
     val chartHeight: Dp = 180.dp
     val doneBadge: Dp = 72.dp
     val amountBlur: Dp = 12.dp
+    val progressRing: Dp = 56.dp
+    val progressRingStroke: Dp = 6.dp
+    val spinner: Dp = 40.dp
     /** Amounts may shrink to this fraction of style size under large text. */
     const val amountMinScale = 0.7f
 }

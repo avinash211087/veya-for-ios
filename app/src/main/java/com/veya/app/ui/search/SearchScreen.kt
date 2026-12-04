@@ -34,6 +34,7 @@ import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.VeyaSizes
 
 @Composable
 fun SearchRoute(
@@ -90,7 +91,7 @@ fun SearchScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(VeyaColors.surfaceRaised, shape)
-                .border(1.dp, VeyaColors.stroke, shape)
+                .border(VeyaSizes.strokeHairline, VeyaColors.stroke, shape)
                 .padding(VeyaSpacing.md),
         )
 

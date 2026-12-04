@@ -18,6 +18,7 @@ import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaPreview
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.VeyaSizes
 
 /**
  * Frosted bottom bar.
@@ -36,7 +37,7 @@ fun GlassBar(
             .background(
                 if (blurEra) VeyaColors.surface.copy(alpha = 0.88f) else VeyaColors.surface,
             )
-            .border(width = 1.dp, color = VeyaColors.stroke)
+            .border(width = VeyaSizes.strokeHairline, color = VeyaColors.stroke)
             .padding(horizontal = VeyaSpacing.lg, vertical = VeyaSpacing.sm),
         content = content,
     )

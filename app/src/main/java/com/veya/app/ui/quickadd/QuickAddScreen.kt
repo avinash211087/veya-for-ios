@@ -56,6 +56,7 @@ import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.VeyaSizes
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -168,7 +169,7 @@ fun QuickAddScreen(
                     modifier = Modifier
                         .clip(RoundedCornerShape(VeyaRadius.pill))
                         .then(
-                            if (selected) Modifier.border(1.dp, VeyaColors.accent, RoundedCornerShape(VeyaRadius.pill))
+                            if (selected) Modifier.border(VeyaSizes.strokeHairline, VeyaColors.accent, RoundedCornerShape(VeyaRadius.pill))
                             else Modifier,
                         ),
                 ) {
@@ -335,7 +336,7 @@ private fun TextField(
         modifier = Modifier
             .fillMaxWidth()
             .background(VeyaColors.surfaceRaised, shape)
-            .border(1.dp, VeyaColors.stroke, shape)
+            .border(VeyaSizes.strokeHairline, VeyaColors.stroke, shape)
             .padding(VeyaSpacing.md),
     )
 }
@@ -355,7 +356,7 @@ private fun SuggestionChip(
         modifier = Modifier
             .clip(shape)
             .background(if (selected) VeyaColors.primaryButton else VeyaColors.surfaceRaised)
-            .border(1.dp, VeyaColors.stroke, shape)
+            .border(VeyaSizes.strokeHairline, VeyaColors.stroke, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = VeyaSpacing.sm, vertical = VeyaSpacing.xs),
     )

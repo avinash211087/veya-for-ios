@@ -31,6 +31,7 @@ import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.VeyaSizes
 
 @Composable
 fun ShareConfirmRoute(
@@ -128,7 +129,7 @@ private fun Field(label: String, value: String, onValueChange: (String) -> Unit)
         modifier = Modifier
             .fillMaxWidth()
             .background(VeyaColors.surfaceRaised, RoundedCornerShape(VeyaRadius.input))
-            .border(1.dp, VeyaColors.stroke, RoundedCornerShape(VeyaRadius.input))
+            .border(VeyaSizes.strokeHairline, VeyaColors.stroke, RoundedCornerShape(VeyaRadius.input))
             .padding(VeyaSpacing.md),
     )
 }

@@ -10,9 +10,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.veya.app.ui.components.SecondaryButton
 import com.veya.app.ui.theme.VeyaColors
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 
@@ -30,7 +30,7 @@ fun ImportReadingScreen(
         Spacer(Modifier.height(VeyaSpacing.lg))
         CircularProgressIndicator(
             color = VeyaColors.accent,
-            modifier = Modifier.size(40.dp),
+            modifier = Modifier.size(VeyaSizes.spinner),
         )
         Spacer(Modifier.height(VeyaSpacing.md))
         Text(

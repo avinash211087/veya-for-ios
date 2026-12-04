@@ -254,7 +254,7 @@ private fun OnboardingField(
             .clip(shape)
             .background(VeyaColors.surfaceRaised)
             .border(
-                width = 1.dp,
+                width = VeyaSizes.strokeHairline,
                 color = if (isError) VeyaColors.danger else VeyaColors.stroke,
                 shape = shape,
             )

@@ -86,3 +86,12 @@ Sensible defaults picked while building. Update when a later phase changes one.
 | Flow hosting | Single `Routes.IMPORT` + step state machine | Pick→Locked→Reading→Review→Done without nested nav graph |
 | File picker | `OpenDocument` PDF/CSV MIME types | System picker; bytes read via ContentResolver |
 | Account on Review | Reclassify via `ImportEngine.reclassify` | Duplicates are account-scoped (§7.6) |
+
+## Phase 12
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Home at ~10k rows | Room `observeBetween` (budget period ∪ 14-day week lookback) + `observeRecent(5)` + `observeHasAny`; aggregate on `Dispatchers.Default` | Amounts are BigDecimal→TEXT so SQL `SUM` is unsafe; date windows avoid loading the lifetime table. Unit `HomeAggregatorPerfTest` times pure aggregation under 300 ms |
+| Motion off | `Settings.Global.ANIMATOR_DURATION_SCALE` via `rememberSystemAnimationsEnabled` | Matches system “Remove animations” |
+| §13 UI tests | Compose + Robolectric in `testDebugUnitTest` (`MainFlowUiTest`) | Emulator needs KVM; this VM has no `/dev/kvm` access, so instrumented `connectedAndroidTest` cannot run here |
+| Screen sizes | `VeyaSizes` tokens for hairlines / touch / rings | §15 no hard-coded colours or sizes in screens |

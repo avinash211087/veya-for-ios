@@ -46,6 +46,7 @@ import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaRadius
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
+import com.veya.app.ui.theme.VeyaSizes
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -271,7 +272,7 @@ private fun AccountChip(label: String, selected: Boolean, onClick: () -> Unit) {
         ),
         modifier = Modifier
             .background(if (selected) VeyaColors.primaryButton else VeyaColors.surfaceRaised, shape)
-            .border(1.dp, VeyaColors.stroke, shape)
+            .border(VeyaSizes.strokeHairline, VeyaColors.stroke, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = VeyaSpacing.sm, vertical = VeyaSpacing.xs),
     )
@@ -409,7 +410,7 @@ private fun EditorField(
         modifier = Modifier
             .fillMaxWidth()
             .background(VeyaColors.surfaceRaised, shape)
-            .border(1.dp, VeyaColors.stroke, shape)
+            .border(VeyaSizes.strokeHairline, VeyaColors.stroke, shape)
             .padding(VeyaSpacing.sm),
     )
 }
