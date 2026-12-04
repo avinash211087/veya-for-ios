@@ -100,6 +100,22 @@ object VeyaRadius {
     val pill: Dp = 999.dp
 }
 
+/** Layout sizes — screens must not hard-code raw dp for touch / stroke. */
+object VeyaSizes {
+    val touchTarget: Dp = 48.dp
+    val strokeHairline: Dp = 1.dp
+    val strokeThick: Dp = 2.dp
+    val iconSm: Dp = 20.dp
+    val iconMd: Dp = 24.dp
+    val iconLg: Dp = 36.dp
+    val dropZoneHeight: Dp = 160.dp
+    val chartHeight: Dp = 180.dp
+    val doneBadge: Dp = 72.dp
+    val amountBlur: Dp = 12.dp
+    /** Amounts may shrink to this fraction of style size under large text. */
+    const val amountMinScale = 0.7f
+}
+
 @Immutable
 object VeyaType {
     private val sans = FontFamily.SansSerif

@@ -36,26 +36,38 @@ Open the project in Android Studio (Rabbit / current stable), sync Gradle, run t
 | `…/data/dates/` | Statement date parsing (calendar days) |
 | `…/data/sample/` | §12 sample data loader |
 | `…/data/seed/` | Default category seed |
-| `…/ui/theme/` | `Tokens.kt`, `VeyaTheme` (dark only) |
+| `…/data/importing/` | PDF/CSV import engine |
+| `…/data/gemini/` | Optional Gemini client (only network) |
+| `…/data/export/` | CSV export / clear-all helpers |
+| `…/ui/theme/` | Tokens (`VeyaColors`, `VeyaSizes`, …), theme, system motion |
 | `…/ui/components/` | Shared Compose components (§4.3) + previews |
 | `…/ui/money/` | Thin UI wrappers over `data/money` |
+| `…/ui/home/` … `…/ui/share/` | Screens by feature |
 | `…/di/` | Hilt modules |
 | `assets/brand/` | Logo pack (SVG/PNG) for reference — not packaged into the APK |
 | `DECISIONS.md` | Defaults chosen when the brief left room |
 
 Launcher / splash use the **dark** icon from the logo pack (`veya-icon-dark`).
 
+## Privacy & money rules
+
+- Network: only `generativelanguage.googleapis.com` (Gemini). Key stays in a header, never in the URL.
+- Money: `BigDecimal` only in `data/money` and `data/math` — no `Double`/`Float`.
+- Screens use theme tokens (`VeyaColors`, `VeyaSpacing`, `VeyaSizes`) rather than raw colours/sizes.
+- Motions respect the system **Remove animations** setting (`ANIMATOR_DURATION_SCALE`).
+- Home / Activity / Insights aggregates run on `Dispatchers.Default` (not in composition).
+
 ## Phases
 
-Phase 1: Gradle, Hilt, tokens, shared components, brand icon/splash.  
-Phase 2: Room, DataStore, FinanceMath, money/date parsers, sample data loader.  
-Phase 3: navigation shell, bottom bar + Search, FAB, app lock, onboarding.  
-Phase 4: Home with hero / week / subscriptions / where-it-went / recent from stored data.  
-Phase 5: Activity (+ filters), Transaction detail, Quick add, Search.  
-Phase 6: Import engine (§7 pipeline, synthetic fixtures, §13 engine tests).  
-Phase 7: Import screens S07a–e wired to the engine.  
-Phase 8: Insights, Category detail, Monthly recap (Canvas charts).  
-Phase 9: Plan — Budgets, Bills, Goals, Splits.  
-Phase 10: Gemini — AI settings, voice entry, Ask Veya.  
-Phase 11 (this): Profile, Accounts, Settings, UPI share, CSV export.  
-Next — Phase 12: Polish — a11y, performance, full test run.
+1. Project & design system  
+2. Data layer  
+3. Shell (nav, lock, onboarding)  
+4. Home  
+5. Activity, detail, quick add, search  
+6. Import engine  
+7. Import UI  
+8. Insights / recap  
+9. Plan (budgets, bills, goals, splits)  
+10. Gemini  
+11. Profile, accounts, settings, share, export  
+12. **Polish (this)** — a11y, large text, motion off, ~10k Home aggregates, §15 checklist, README  

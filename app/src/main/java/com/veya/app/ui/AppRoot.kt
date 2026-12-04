@@ -15,12 +15,14 @@ import com.veya.app.ui.nav.Routes
 import com.veya.app.ui.nav.VeyaNavHost
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaTheme
+import com.veya.app.ui.theme.rememberSystemAnimationsEnabled
 
 @Composable
 fun AppRoot(
     viewModel: AppRootViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val animationsEnabled = rememberSystemAnimationsEnabled()
 
     when (val gate = state) {
         AppRootState.Loading -> {
@@ -33,7 +35,7 @@ fun AppRoot(
         is AppRootState.Ready -> {
             VeyaTheme(
                 hideAmounts = gate.hideAmounts,
-                animationsEnabled = true,
+                animationsEnabled = animationsEnabled,
             ) {
                 val navController = rememberNavController()
                 val start = if (gate.onboardingComplete) Routes.HOME else Routes.ONBOARDING

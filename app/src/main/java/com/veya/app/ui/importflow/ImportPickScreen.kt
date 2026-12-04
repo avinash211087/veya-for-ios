@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,7 +23,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.components.PrimaryButton
 import com.veya.app.ui.components.SecondaryButton
 import com.veya.app.ui.theme.VeyaColors
@@ -62,13 +63,13 @@ fun ImportPickScreen(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(160.dp)
+                .height(VeyaSizes.dropZoneHeight)
                 .drawBehind {
                     drawRoundRect(
                         color = VeyaColors.text3,
                         cornerRadius = CornerRadius(VeyaRadius.card.toPx()),
                         style = Stroke(
-                            width = 2.dp.toPx(),
+                            width = VeyaSizes.strokeThick.toPx(),
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 12f), 0f),
                         ),
                     )
@@ -115,7 +116,8 @@ private fun BankChip(
         ),
         modifier = Modifier
             .background(if (selected) VeyaColors.primaryButton else VeyaColors.surfaceRaised, shape)
-            .border(1.dp, VeyaColors.stroke, shape)
+            .defaultMinSize(minHeight = VeyaSizes.touchTarget)
+            .border(VeyaSizes.strokeHairline, VeyaColors.stroke, shape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = VeyaSpacing.sm, vertical = VeyaSpacing.xs),
     )

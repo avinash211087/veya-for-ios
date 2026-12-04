@@ -7,9 +7,11 @@ import com.veya.app.data.db.dao.CategoryDao
 import com.veya.app.data.db.dao.TransactionDao
 import com.veya.app.data.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import javax.inject.Inject
@@ -47,7 +49,9 @@ class InsightsViewModel @Inject constructor(
             topMerchants = InsightsAggregator.topMerchants(periodTxs),
             weekdaySpend = InsightsAggregator.weekdaySpend(periodTxs),
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InsightsUiState())
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), InsightsUiState())
 
     fun selectGrain(index: Int) {
         val next = InsightsGrain.entries.getOrElse(index) { InsightsGrain.Month }

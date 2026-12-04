@@ -14,10 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaPreview
 import com.veya.app.ui.theme.VeyaRadius
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 
@@ -33,7 +33,7 @@ fun PrimaryButton(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp)
+            .defaultMinSize(minHeight = VeyaSizes.touchTarget)
             .clip(shape)
             .background(
                 if (enabled) VeyaColors.primaryButton else VeyaColors.primaryButton.copy(alpha = 0.38f),
@@ -60,7 +60,7 @@ fun SecondaryButton(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp)
+            .defaultMinSize(minHeight = VeyaSizes.touchTarget)
             .clip(shape)
             .background(
                 if (enabled) VeyaColors.surfaceRaised else VeyaColors.surfaceRaised.copy(alpha = 0.5f),

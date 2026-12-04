@@ -30,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.veya.app.data.db.entity.AccountType
@@ -41,6 +40,7 @@ import com.veya.app.ui.components.SecondaryButton
 import com.veya.app.ui.components.SectionHeader
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaRadius
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 
@@ -145,7 +145,7 @@ private fun AccountCardView(card: AccountCard, onClick: () -> Unit) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(48.dp)
+                .size(VeyaSizes.touchTarget)
                 .clip(CircleShape)
                 .background(VeyaColors.surfaceRaised),
         ) {
@@ -290,7 +290,7 @@ private fun Field(label: String, value: String, onValueChange: (String) -> Unit)
         modifier = Modifier
             .fillMaxWidth()
             .background(VeyaColors.surfaceRaised, RoundedCornerShape(VeyaRadius.input))
-            .border(1.dp, VeyaColors.stroke, RoundedCornerShape(VeyaRadius.input))
+            .border(VeyaSizes.strokeHairline, VeyaColors.stroke, RoundedCornerShape(VeyaRadius.input))
             .padding(VeyaSpacing.md),
     )
 }

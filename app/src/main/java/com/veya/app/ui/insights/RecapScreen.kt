@@ -29,11 +29,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.veya.app.data.money.MoneyFormat
 import com.veya.app.ui.components.AmountKind
 import com.veya.app.ui.components.AmountText
 import com.veya.app.ui.components.PrimaryButton
 import com.veya.app.ui.components.SecureFlagEffect
+import com.veya.app.ui.money.moneyLabelOrHidden
 import com.veya.app.ui.theme.CategoryTint
 import com.veya.app.ui.theme.LocalVeyaUi
 import com.veya.app.ui.theme.VeyaColors
@@ -56,7 +56,9 @@ fun RecapScreen(
 ) {
     SecureFlagEffect()
     val context = LocalContext.current
-    val animations = LocalVeyaUi.current.animationsEnabled
+    val ui = LocalVeyaUi.current
+    val animations = ui.animationsEnabled
+    val hideAmounts = ui.hideAmounts
     var page by remember { mutableIntStateOf(0) }
     var drag by remember { mutableFloatStateOf(0f) }
     val dragAnim by animateFloatAsState(targetValue = drag, label = "recap-drag")
@@ -110,7 +112,13 @@ fun RecapScreen(
                 1 -> RecapPageTwo(state.page2)
                 else -> RecapPageThree(
                     page = state.page3,
-                    onShare = { RecapShare.sharePicture(context, state) },
+                    onShare = {
+                        RecapShare.sharePicture(
+                            context = context,
+                            state = state,
+                            hideAmounts = hideAmounts,
+                        )
+                    },
                 )
             }
             Spacer(Modifier.weight(1f))
@@ -132,9 +140,10 @@ private fun RecapPageOne(page: RecapPage1?) {
     AmountText(amount = page.totalSpent, kind = AmountKind.Spending, style = VeyaType.heroAmount, animate = true)
     Spacer(Modifier.height(VeyaSpacing.md))
     val change = page.changeVsPrevious
+    val changeMoney = moneyLabelOrHidden(change.abs())
     val label = when {
-        change.signum() > 0 -> "↑ ${MoneyFormat.formatInrWithSymbol(change)} more than last month"
-        change.signum() < 0 -> "↓ ${MoneyFormat.formatInrWithSymbol(change.abs())} less than last month"
+        change.signum() > 0 -> "↑ $changeMoney more than last month"
+        change.signum() < 0 -> "↓ $changeMoney less than last month"
         else -> "Same as last month"
     }
     Text(text = label, style = VeyaType.body.copy(color = VeyaColors.text2))
@@ -183,10 +192,11 @@ private fun RecapPageThree(
     Spacer(Modifier.height(VeyaSpacing.md))
     page.savedVsBudget?.let { saved ->
         Text(text = "vs budget", style = VeyaType.caption.copy(color = VeyaColors.text3))
+        val money = moneyLabelOrHidden(saved.abs())
         val label = if (saved.signum() >= 0) {
-            "${MoneyFormat.formatInrWithSymbol(saved)} under budget"
+            "$money under budget"
         } else {
-            "${MoneyFormat.formatInrWithSymbol(saved.abs())} over budget"
+            "$money over budget"
         }
         Text(text = label, style = VeyaType.section)
     }

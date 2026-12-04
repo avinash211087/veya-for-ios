@@ -16,8 +16,8 @@ import java.io.FileOutputStream
  */
 object RecapShare {
 
-    fun sharePicture(context: Context, state: RecapUiState) {
-        val bitmap = render(state)
+    fun sharePicture(context: Context, state: RecapUiState, hideAmounts: Boolean = false) {
+        val bitmap = render(state, hideAmounts = hideAmounts)
         val dir = File(context.cacheDir, "share").apply { mkdirs() }
         val file = File(dir, "veya-recap.png")
         FileOutputStream(file).use { out ->
@@ -38,7 +38,7 @@ object RecapShare {
         context.startActivity(Intent.createChooser(intent, "Share recap"))
     }
 
-    private fun render(state: RecapUiState): Bitmap {
+    private fun render(state: RecapUiState, hideAmounts: Boolean): Bitmap {
         val width = 1080
         val height = 1350
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -70,16 +70,19 @@ object RecapShare {
         val month = state.page1?.monthLabel ?: "Month"
         canvas.drawText("$month in one number", 72f, y, bodyPaint)
         y += 90f
+        fun money(amount: java.math.BigDecimal): String =
+            if (hideAmounts) "••••" else MoneyFormat.formatInrWithSymbol(amount)
+
         val spent = state.page1?.totalSpent
         if (spent != null) {
-            canvas.drawText(MoneyFormat.formatInrWithSymbol(spent), 72f, y, accentPaint)
+            canvas.drawText(money(spent), 72f, y, accentPaint)
         }
         y += 110f
         canvas.drawText("Where it went", 72f, y, bodyPaint)
         y += 70f
         state.page2?.categories?.forEach { bar ->
             canvas.drawText(
-                "${bar.name}  ${MoneyFormat.formatInrWithSymbol(bar.amount)}",
+                "${bar.name}  ${money(bar.amount)}",
                 72f,
                 y,
                 bodyPaint,
@@ -94,9 +97,9 @@ object RecapShare {
             y += 58f
             p3.savedVsBudget?.let { saved ->
                 val label = if (saved.signum() >= 0) {
-                    "${MoneyFormat.formatInrWithSymbol(saved)} under budget"
+                    "${money(saved)} under budget"
                 } else {
-                    "${MoneyFormat.formatInrWithSymbol(saved.abs())} over budget"
+                    "${money(saved.abs())} over budget"
                 }
                 canvas.drawText(label, 72f, y, bodyPaint)
             }

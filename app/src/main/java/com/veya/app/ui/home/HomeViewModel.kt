@@ -11,8 +11,10 @@ import com.veya.app.data.db.dao.TransactionDao
 import com.veya.app.data.math.FinanceMath
 import com.veya.app.data.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalTime
@@ -38,6 +40,10 @@ class HomeViewModel @Inject constructor(
         ::Pair,
     )
 
+    /**
+     * Aggregates on [Dispatchers.Default] so Home stays under ~300 ms after unlock
+     * even with ~10,000 stored rows (never compute in composition).
+     */
     val state = combine(
         settingsRepository.settings,
         transactionDao.observeAll(),
@@ -76,11 +82,13 @@ class HomeViewModel @Inject constructor(
             },
             recent = HomeAggregator.recent(transactions, categories),
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = HomeUiState(),
-    )
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = HomeUiState(),
+        )
 
     fun toggleHideAmounts() {
         viewModelScope.launch {

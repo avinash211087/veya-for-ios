@@ -10,6 +10,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.dp
 import com.veya.app.ui.theme.VeyaColors
+import com.veya.app.ui.theme.VeyaSizes
+import com.veya.app.ui.theme.VeyaSpacing
 import java.math.BigDecimal
 
 @Composable
@@ -21,19 +23,19 @@ fun MoneyInOutChart(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(180.dp),
+            .height(VeyaSizes.chartHeight),
     ) {
-        val padL = 8.dp.toPx()
-        val padR = 8.dp.toPx()
-        val padT = 12.dp.toPx()
-        val padB = 28.dp.toPx()
+        val padL = VeyaSpacing.xs.toPx()
+        val padR = VeyaSpacing.xs.toPx()
+        val padT = VeyaSpacing.sm.toPx()
+        val padB = VeyaSpacing.xl.toPx() + VeyaSpacing.xxs.toPx()
         val chartW = size.width - padL - padR
         val chartH = size.height - padT - padB
         // Grid
         val gridColor = VeyaColors.stroke
         for (i in 0..3) {
             val y = padT + chartH * i / 3f
-            drawLine(gridColor, Offset(padL, y), Offset(padL + chartW, y), strokeWidth = 1.dp.toPx())
+            drawLine(gridColor, Offset(padL, y), Offset(padL + chartW, y), strokeWidth = VeyaSizes.strokeHairline.toPx())
         }
         if (bars.isEmpty()) return@Canvas
         val groupW = chartW / bars.size

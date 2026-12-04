@@ -15,13 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.veya.app.data.importing.ImportSaveResult
 import com.veya.app.ui.components.AmountKind
 import com.veya.app.ui.components.AmountText
 import com.veya.app.ui.components.PrimaryButton
 import com.veya.app.ui.components.SecondaryButton
 import com.veya.app.ui.theme.VeyaColors
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import java.math.BigDecimal
@@ -43,14 +43,14 @@ fun ImportDoneScreen(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(72.dp)
-                .border(2.dp, VeyaColors.accent, CircleShape),
+                .size(VeyaSizes.doneBadge)
+                .border(VeyaSizes.strokeThick, VeyaColors.accent, CircleShape),
         ) {
             Icon(
                 imageVector = Icons.Outlined.Check,
-                contentDescription = null,
+                contentDescription = "Import complete",
                 tint = VeyaColors.accent,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(VeyaSizes.iconLg),
             )
         }
         Spacer(Modifier.height(VeyaSpacing.md))

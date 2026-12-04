@@ -9,9 +9,11 @@ import com.veya.app.data.db.entity.AccountEntity
 import com.veya.app.data.db.entity.CategoryEntity
 import com.veya.app.data.db.entity.TransactionEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -57,11 +59,13 @@ class ActivityViewModel @Inject constructor(
             hasAnyTransactions = txs.isNotEmpty(),
             showFilterSheet = sheet,
         )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
-        initialValue = ActivityUiState(),
-    )
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = ActivityUiState(),
+        )
 
     fun selectAccount(accountId: String?) {
         filters.update { it.copy(accountId = accountId) }

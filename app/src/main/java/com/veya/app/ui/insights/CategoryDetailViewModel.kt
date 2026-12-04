@@ -8,9 +8,11 @@ import com.veya.app.data.db.dao.CategoryDao
 import com.veya.app.data.db.dao.TransactionDao
 import com.veya.app.data.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -41,7 +43,9 @@ class CategoryDetailViewModel @Inject constructor(
             anchor = a,
             fyStartMonth = settings.financialYearStartMonth,
         )
-    }.stateIn(
+    }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
         CategoryDetailState(

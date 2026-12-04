@@ -44,6 +44,7 @@ import com.veya.app.ui.components.VeyaWordmark
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaPreview
 import com.veya.app.ui.theme.VeyaRadius
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 
@@ -284,7 +285,7 @@ private fun StepperButton(
     IconButton(
         onClick = onClick,
         modifier = Modifier
-            .size(48.dp)
+            .size(VeyaSizes.touchTarget)
             .clip(RoundedCornerShape(VeyaRadius.pill))
             .background(VeyaColors.surfaceRaised),
     ) {

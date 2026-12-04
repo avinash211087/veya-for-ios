@@ -11,21 +11,48 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import com.veya.app.R
 import com.veya.app.ui.money.formatInr
 import com.veya.app.ui.theme.LocalVeyaUi
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaPreview
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaType
 import java.math.BigDecimal
 import java.math.RoundingMode
 
 enum class AmountKind { Spending, Income }
+
+/**
+ * System font scale still applies (Compose multiplies sp), but amounts may be
+ * capped so effective scale never exceeds `1 / amountMinScale` (~143%). That lets
+ * large text grow while keeping hero amounts from clipping (shrink down toward 70%).
+ */
+@Composable
+fun amountStyleForFontScale(style: TextStyle): TextStyle {
+    val fontScale = LocalDensity.current.fontScale
+    if (fontScale <= 1f) return style
+    val maxEffective = 1f / VeyaSizes.amountMinScale
+    val effective = fontScale.coerceAtMost(maxEffective)
+    val adjust = effective / fontScale
+    return style.copy(
+        fontSize = scaleSp(style.fontSize, adjust),
+        letterSpacing = scaleSp(style.letterSpacing, adjust),
+    )
+}
+
+private fun scaleSp(unit: TextUnit, factor: Float): TextUnit {
+    if (unit == TextUnit.Unspecified) return unit
+    return (unit.value * factor).sp
+}
 
 @Composable
 fun AmountText(
@@ -41,6 +68,7 @@ fun AmountText(
         AmountKind.Spending -> VeyaColors.text
         AmountKind.Income -> VeyaColors.accent
     }
+    val scaledStyle = amountStyleForFontScale(style)
 
     val target = amount.abs().setScale(2, RoundingMode.HALF_UP)
     val progress = remember { Animatable(if (animate && ui.animationsEnabled) 0f else 1f) }
@@ -73,16 +101,21 @@ fun AmountText(
         verticalAlignment = Alignment.Bottom,
         modifier = modifier
             .semantics(mergeDescendants = true) { contentDescription = talkBack }
-            .then(if (hide) Modifier.blur(12.dp) else Modifier),
+            .then(if (hide) Modifier.blur(VeyaSizes.amountBlur) else Modifier),
     ) {
         Text(
             text = "$prefix₹",
-            style = VeyaType.rupeeMark(style).copy(color = color),
-            modifier = Modifier.padding(end = 1.dp),
+            style = VeyaType.rupeeMark(scaledStyle).copy(color = color),
+            maxLines = 1,
+            overflow = TextOverflow.Clip,
+            modifier = Modifier.padding(end = VeyaSizes.strokeHairline),
         )
         Text(
             text = number,
-            style = style.copy(color = color, fontFeatureSettings = "tnum"),
+            style = scaledStyle.copy(color = color, fontFeatureSettings = "tnum"),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            softWrap = false,
         )
     }
 }

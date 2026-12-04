@@ -28,14 +28,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.veya.app.ui.components.SecureFlagEffect
 import com.veya.app.ui.components.VeyaWordmark
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaPreview
+import com.veya.app.ui.theme.VeyaSizes
 import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 import java.math.BigDecimal
@@ -95,15 +97,19 @@ fun HomeScreen(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(VeyaSizes.touchTarget)
                     .clip(CircleShape)
                     .background(VeyaColors.surfaceRaised)
+                    .semantics { contentDescription = "Profile" }
                     .clickable(role = Role.Button, onClick = onProfile),
             ) {
                 Text(text = initial, style = VeyaType.section)
             }
             VeyaWordmark()
-            IconButton(onClick = onToggleHideAmounts) {
+            IconButton(
+                onClick = onToggleHideAmounts,
+                modifier = Modifier.size(VeyaSizes.touchTarget),
+            ) {
                 Icon(
                     imageVector = if (state.hideAmounts) {
                         Icons.Outlined.VisibilityOff

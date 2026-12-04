@@ -19,12 +19,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.veya.app.data.money.MoneyFormat
 import com.veya.app.ui.components.AmountKind
 import com.veya.app.ui.components.AmountText
 import com.veya.app.ui.components.SecondaryButton
 import com.veya.app.ui.components.SectionHeader
 import com.veya.app.ui.components.SecureFlagEffect
+import com.veya.app.ui.money.moneyLabelOrHidden
 import com.veya.app.ui.theme.CategoryTint
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaSpacing
@@ -67,9 +67,10 @@ fun CategoryDetailScreen(
         )
         AmountText(amount = state.total, kind = AmountKind.Spending, style = VeyaType.heroAmount)
         val change = state.changeVsLast
+        val changeMoney = moneyLabelOrHidden(change.abs())
         val changeLabel = when {
-            change.signum() > 0 -> "↑ ${MoneyFormat.formatInrWithSymbol(change)} vs last period"
-            change.signum() < 0 -> "↓ ${MoneyFormat.formatInrWithSymbol(change.abs())} vs last period"
+            change.signum() > 0 -> "↑ $changeMoney vs last period"
+            change.signum() < 0 -> "↓ $changeMoney vs last period"
             else -> "Same as last period"
         }
         Text(text = changeLabel, style = VeyaType.caption.copy(color = VeyaColors.text2))
