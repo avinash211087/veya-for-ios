@@ -26,8 +26,24 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE id = :id")
     suspend fun getById(id: String): TransactionEntity?
 
+    @Query("SELECT * FROM transactions WHERE id = :id")
+    fun observeById(id: String): Flow<TransactionEntity?>
+
     @Query("SELECT * FROM transactions WHERE accountId = :accountId")
     suspend fun getByAccount(accountId: String): List<TransactionEntity>
+
+    @Query(
+        """
+        UPDATE transactions
+        SET categoryId = :categoryId, updatedAt = :updatedAt
+        WHERE cleanMerchant = :merchant
+        """,
+    )
+    suspend fun updateCategoryForMerchant(
+        merchant: String,
+        categoryId: String,
+        updatedAt: java.time.Instant,
+    )
 
     @Query("SELECT COUNT(*) FROM transactions")
     suspend fun count(): Int

@@ -286,6 +286,7 @@ private fun CategorySegmentBar(rows: List<CategorySpendRow>) {
 fun HomeRecent(
     recent: List<RecentTx>,
     onSeeAll: () -> Unit,
+    onOpenTransaction: (String) -> Unit = {},
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         SectionHeader(
@@ -297,6 +298,7 @@ fun HomeRecent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clickable { onOpenTransaction(tx.id) }
                     .padding(vertical = VeyaSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

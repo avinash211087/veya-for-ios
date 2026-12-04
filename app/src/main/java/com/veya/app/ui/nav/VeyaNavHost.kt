@@ -4,15 +4,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.veya.app.R
 import com.veya.app.ui.activity.ActivityRoute
+import com.veya.app.ui.detail.TransactionDetailRoute
 import com.veya.app.ui.home.HomeRoute
 import com.veya.app.ui.insights.InsightsRoute
 import com.veya.app.ui.onboarding.OnboardingChoice
 import com.veya.app.ui.onboarding.OnboardingRoute
 import com.veya.app.ui.plan.PlanRoute
+import com.veya.app.ui.quickadd.QuickAddRoute
 import com.veya.app.ui.search.SearchRoute
 import com.veya.app.ui.shell.ActionPlaceholderScreen
 import com.veya.app.ui.shell.VeyaShell
@@ -55,25 +59,42 @@ fun VeyaNavHost(
                             launchSingleTop = true
                         }
                     },
+                    onOpenTransaction = { id ->
+                        navController.navigate(Routes.transaction(id))
+                    },
                 )
             }
             composable(Routes.ACTIVITY) {
-                ActivityRoute(onAdd = { navController.navigate(Routes.QUICK_ADD) })
+                ActivityRoute(
+                    onAdd = { navController.navigate(Routes.QUICK_ADD) },
+                    onOpenTransaction = { id ->
+                        navController.navigate(Routes.transaction(id))
+                    },
+                )
             }
             composable(Routes.INSIGHTS) { InsightsRoute() }
             composable(Routes.PLAN) { PlanRoute() }
-            composable(Routes.SEARCH) { SearchRoute() }
-            composable(Routes.QUICK_ADD) {
-                ActionPlaceholderScreen(
-                    title = stringResource(R.string.add_a_transaction),
-                    onBack = { navController.popBackStack() },
+            composable(Routes.SEARCH) {
+                SearchRoute(
+                    onOpenTransaction = { id ->
+                        navController.navigate(Routes.transaction(id))
+                    },
                 )
+            }
+            composable(Routes.QUICK_ADD) {
+                QuickAddRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.IMPORT) {
                 ActionPlaceholderScreen(
                     title = stringResource(R.string.import_a_statement),
                     onBack = { navController.popBackStack() },
                 )
+            }
+            composable(
+                route = Routes.TRANSACTION,
+                arguments = listOf(navArgument("transactionId") { type = NavType.StringType }),
+            ) {
+                TransactionDetailRoute(onBack = { navController.popBackStack() })
             }
         }
     }

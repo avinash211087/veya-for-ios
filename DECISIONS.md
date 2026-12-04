@@ -56,3 +56,14 @@ Sensible defaults picked while building. Update when a later phase changes one.
 | Subscriptions | From `BillEntity` only; sample seeds Netflix/Spotify bills | §12 monthly subs; empty card when no bills |
 | Category tap | Callback no-op until Phase 8 detail | Home shows the list; detail screen not in Phase 4 |
 | Week window | Rolling last 7 calendar days incl. today | Brief “spent this week” without a week-start setting |
+
+## Phase 5
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| List math | `TxListAggregator` pure filter/group/search | Same testable pattern as Home; no invented amounts |
+| Day net | Credits − debits for that day’s visible rows | Matches Activity header “net for the day” |
+| Search history | Separate DataStore `veya_search` | Keeps recent queries out of user settings |
+| Voice mic on Quick add | Hidden | Gemini key lands in Phase 10; brief: hide without key |
+| Date inputs on filter sheet | ISO `YYYY-MM-DD` text fields | No date-picker dependency in Phase 5 |
+| FLAG_SECURE | Home, Activity, detail, Quick add (plus lock) | Brief §2 privacy surfaces |

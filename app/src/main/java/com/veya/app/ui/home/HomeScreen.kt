@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.veya.app.ui.components.SecureFlagEffect
 import com.veya.app.ui.components.VeyaWordmark
 import com.veya.app.ui.theme.VeyaColors
 import com.veya.app.ui.theme.VeyaPreview
@@ -42,6 +43,7 @@ fun HomeRoute(
     onImport: () -> Unit,
     onAdd: () -> Unit,
     onSeeAllActivity: () -> Unit,
+    onOpenTransaction: (String) -> Unit = {},
     onCategoryClick: (String) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -52,6 +54,7 @@ fun HomeRoute(
         onImport = onImport,
         onAdd = onAdd,
         onSeeAllActivity = onSeeAllActivity,
+        onOpenTransaction = onOpenTransaction,
         onCategoryClick = onCategoryClick,
     )
 }
@@ -63,9 +66,11 @@ fun HomeScreen(
     onImport: () -> Unit,
     onAdd: () -> Unit,
     onSeeAllActivity: () -> Unit,
+    onOpenTransaction: (String) -> Unit = {},
     onCategoryClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    SecureFlagEffect()
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -129,7 +134,11 @@ fun HomeScreen(
             }
             if (state.recent.isNotEmpty()) {
                 Spacer(Modifier.height(VeyaSpacing.xl))
-                HomeRecent(recent = state.recent, onSeeAll = onSeeAllActivity)
+                HomeRecent(
+                    recent = state.recent,
+                    onSeeAll = onSeeAllActivity,
+                    onOpenTransaction = onOpenTransaction,
+                )
             }
         }
     }
