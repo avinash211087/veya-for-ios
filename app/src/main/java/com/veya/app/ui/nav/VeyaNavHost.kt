@@ -2,23 +2,21 @@ package com.veya.app.ui.nav
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.veya.app.R
 import com.veya.app.ui.activity.ActivityRoute
 import com.veya.app.ui.detail.TransactionDetailRoute
 import com.veya.app.ui.home.HomeRoute
+import com.veya.app.ui.importflow.ImportFlowRoute
 import com.veya.app.ui.insights.InsightsRoute
 import com.veya.app.ui.onboarding.OnboardingChoice
 import com.veya.app.ui.onboarding.OnboardingRoute
 import com.veya.app.ui.plan.PlanRoute
 import com.veya.app.ui.quickadd.QuickAddRoute
 import com.veya.app.ui.search.SearchRoute
-import com.veya.app.ui.shell.ActionPlaceholderScreen
 import com.veya.app.ui.shell.VeyaShell
 
 @Composable
@@ -85,9 +83,15 @@ fun VeyaNavHost(
                 QuickAddRoute(onBack = { navController.popBackStack() })
             }
             composable(Routes.IMPORT) {
-                ActionPlaceholderScreen(
-                    title = stringResource(R.string.import_a_statement),
+                ImportFlowRoute(
                     onBack = { navController.popBackStack() },
+                    onSeeDashboard = {
+                        navController.navigate(Routes.HOME) {
+                            popUpTo(Routes.HOME) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                        navController.popBackStack(Routes.IMPORT, inclusive = true)
+                    },
                 )
             }
             composable(

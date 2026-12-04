@@ -141,6 +141,17 @@ class ImportEngine @Inject constructor(
         store.undoBatch(batchId)
     }
 
+    /** Re-run duplicate classification when the user picks a different Save-to account. */
+    suspend fun reclassify(review: ImportReview, accountId: String): ImportReview {
+        val parsed = review.rows.map { it.row }
+        val inAccount = store.transactionsForAccount(accountId)
+        val other = store.transactionsOtherAccounts(accountId)
+        val kinds = DuplicateClassifier.classify(parsed, accountId, inAccount, other)
+        return review.copy(
+            rows = review.rows.zip(kinds) { item, kind -> item.copy(duplicate = kind) },
+        )
+    }
+
     private fun parseCsv(bytes: ByteArray, onProgress: (ImportProgress) -> Unit): ParseResult {
         onProgress(ImportProgress(ImportStage.OpeningFile, "Opening file"))
         val text = CsvBytesReader.decode(bytes)

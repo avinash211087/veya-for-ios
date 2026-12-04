@@ -77,3 +77,12 @@ Sensible defaults picked while building. Update when a later phase changes one.
 | Import persistence in tests | `InMemoryImportStore` | Room needs instrumented/Robolectric; §13 save/undo/fail covered in-memory |
 | Password fixture layout | Text-table PDF | Reliable unlock + row parse; bank-column covered via extracted + open PDF fixtures |
 | Package name | `data.importing` | `import` is a Kotlin keyword |
+
+## Phase 7
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| Import UI package | `ui.importflow` | Avoids Kotlin `import` keyword clash |
+| Flow hosting | Single `Routes.IMPORT` + step state machine | Pick→Locked→Reading→Review→Done without nested nav graph |
+| File picker | `OpenDocument` PDF/CSV MIME types | System picker; bytes read via ContentResolver |
+| Account on Review | Reclassify via `ImportEngine.reclassify` | Duplicates are account-scoped (§7.6) |

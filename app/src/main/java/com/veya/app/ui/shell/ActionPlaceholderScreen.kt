@@ -12,8 +12,8 @@ import com.veya.app.ui.theme.VeyaSpacing
 import com.veya.app.ui.theme.VeyaType
 
 /**
- * Lightweight destination for Import until that flow ships (Phase 7).
- * No invented amounts — title + back only.
+ * Lightweight title + back destination for unfinished flows.
+ * No invented amounts.
  */
 @Composable
 fun ActionPlaceholderScreen(
